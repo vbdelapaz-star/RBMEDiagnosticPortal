@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RBM&E Pre-Program Assessment & Facilitator Analytics Portal</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .option-card {
+      transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-card:hover:not(.disabled-option) {
+      transform: translateY(-1px);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- Global Notification Toast Banner (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-slate-900 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900">RBM&amp;E Diagnostic Portal</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              v2.4 Enterprise
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Result-Based Monitoring &amp; Evaluation Pre-Program Baseline</p>
+        </div>
+      </div>
+
+      <!-- View Switcher & Utility Controls -->
+      <nav class="flex items-center gap-2">
+        <button id="nav-participant-btn" onclick="switchView('participant')"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>Assessment</span>
+        </button>
+
+        <button id="nav-facilitator-btn" onclick="openFacilitatorGate()"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80">
+          <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+          <span>Facilitator</span>
+          <span id="submission-count-badge" class="ml-0.5 px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">0</span>
+        </button>
+
+        <button onclick="toggleDeployModal(true)" title="GitHub Pages Deployment & Cloud Sync Guide"
+          class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition-all">
+          <i data-lucide="github" class="w-4 h-4"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: PARTICIPANT PRE-PROGRAM ASSESSMENT PORTAL                     -->
+    <!-- ===================================================================== -->
+    <section id="view-participant" class="max-w-4xl mx-auto space-y-6">
+
+      <!-- Executive Context Banner -->
+      <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#818cf8 1px, transparent 1px); background-size: 20px 20px;"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-medium">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Pre-Program Baseline Calibration</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">RBM&amp;E Foundations &amp; Practice</h2>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              This 10-item diagnostic establishes your baseline proficiency across results chains, indicator design, data quality, and evaluation logic. Each response is evaluated on a <strong class="text-white">4-point plausibility scale (40 pts max)</strong>.
+            </p>
+          </div>
+          <div class="flex sm:flex-row md:flex-col gap-3 shrink-0">
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3 text-center">
+              <div class="text-xs uppercase tracking-wider text-indigo-200 font-semibold">Policy</div>
+              <div class="text-sm font-bold text-emerald-300 mt-0.5 flex items-center justify-center gap-1">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i> Single Attempt
+              </div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3 text-center">
+              <div class="text-xs uppercase tracking-wider text-indigo-200 font-semibold">Format</div>
+              <div class="text-sm font-bold text-white mt-0.5">10 Items • ~6 Mins</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP A: Participant Registration Card -->
+      <div id="registration-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Step 1 of 2</span>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">Participant Verification &amp; Registration</h3>
+            <p class="text-sm text-slate-500 mt-1">Enter your credentials to begin. Your Participant ID/Email is bound to a single official attempt.</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <form id="registration-form" onsubmit="handleStartAssessment(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="reg-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                Full Name <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="reg-name" required placeholder="e.g., Dr. Maria Santos"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" />
+            </div>
+            <div>
+              <label for="reg-id" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                Participant ID or Work Email <span class="text-rose-500">*</span>
+              </label>
+              <input type="text" id="reg-id" required placeholder="e.g., m.santos@agency.org or ID-104"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-org" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+              Organization / Agency / Cohort <span class="text-rose-500">*</span>
+            </label>
+            <input type="text" id="reg-org" required placeholder="e.g., National Planning Office — Cohort A"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/50 text-slate-900 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all" />
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p class="text-xs text-slate-500 flex items-center gap-1.5">
+              <i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+              <span>Scores and diagnostic feedback are revealed only after all 10 items are submitted.</span>
+            </p>
+            <button type="submit"
+              class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 shrink-0">
+              <span>Begin Assessment</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- STEP B: Active 10-Question Assessment Form -->
+      <div id="assessment-workspace" class="hidden space-y-6">
+        <!-- Sticky Progress Bar Header -->
+        <div class="sticky top-16 z-20 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200 shadow-sm p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-100" id="active-participant-initials">
+              --
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900" id="active-participant-display">Participant Name</div>
+              <div class="text-xs text-slate-500" id="active-participant-meta">ID • Organization</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 flex-1 sm:max-w-xs">
+            <div class="flex-1">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-600">Completion</span>
+                <span class="text-indigo-600" id="progress-text">0 / 10 Answered</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container" class="space-y-5"></div>
+
+        <!-- Final Submission Box -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h4 class="text-base font-bold text-slate-900">Ready to Submit Final Assessment?</h4>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              All 10 items must be answered. Submission permanently locks this Participant ID from re-attempts.
+            </p>
+          </div>
+          <button id="submit-assessment-btn" onclick="submitAssessment()"
+            class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 shrink-0">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Submit &amp; View Rate</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP C: Locked / Completed Result & Diagnostic Breakdown View -->
+      <div id="result-workspace" class="hidden space-y-6">
+        <!-- Locked Notice Banner -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-amber-900">Official Attempt Recorded &amp; Locked</h4>
+              <p class="text-xs text-amber-800" id="locked-record-meta">Single-attempt policy active for this Participant ID.</p>
+            </div>
+          </div>
+          <button onclick="returnToRegistration()"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100/60 text-amber-900 border border-amber-300 text-xs font-semibold transition-all self-start sm:self-auto">
+            Switch Participant ID
+          </button>
+        </div>
+
+        <!-- Score Summary Hero Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-6 sm:p-8 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100" id="res-tier-badge">
+                Proficiency Tier
+              </div>
+              <h3 class="text-2xl font-extrabold text-slate-900" id="res-participant-name">Participant Name</h3>
+              <p class="text-sm text-slate-500" id="res-participant-details">ID • Organization • Submitted Timestamp</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+              <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 text-center">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Weighted Score</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                  <span id="res-raw-score">0</span><span class="text-base font-semibold text-slate-400">/40</span>
+                </div>
+              </div>
+              <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4 text-center">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-700">Mastery Rate</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1" id="res-percentage">0%</div>
+              </div>
+              <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 text-center">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">4-Pt Optimal</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">
+                  <span id="res-optimal-count">0</span><span class="text-base font-semibold text-emerald-500">/10</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Faculty Consultant Interpretive Note -->
+          <div class="px-6 sm:px-8 py-4 bg-slate-50/80 flex items-start gap-3">
+            <i data-lucide="graduation-cap" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" id="res-faculty-commentary">
+              Diagnostic summary loading...
+            </p>
+          </div>
+        </div>
+
+        <!-- Item-by-Item Rubric Breakdown -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div>
+              <h4 class="text-lg font-bold text-slate-900">Item-Level Rubric Diagnostic</h4>
+              <p class="text-xs text-slate-500">Each option is weighted from 4 (optimal RBM&amp;E standard) down to 1 (least plausible).</p>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold">
+              <span class="px-2 py-1 rounded-md bg-emerald-100 text-emerald-800">4 pts: Optimal</span>
+              <span class="px-2 py-1 rounded-md bg-indigo-100 text-indigo-800">3 pts: Near</span>
+              <span class="px-2 py-1 rounded-md bg-amber-100 text-amber-800">2 pts: Partial</span>
+              <span class="px-2 py-1 rounded-md bg-rose-100 text-rose-800">1 pt: Low</span>
+            </div>
+          </div>
+
+          <div id="result-breakdown-list" class="space-y-4"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: FACILITATOR-ONLY ANALYTICS DASHBOARD                          -->
+    <!-- ===================================================================== -->
+    <section id="view-facilitator" class="hidden space-y-6">
+
+      <!-- Facilitator Top Action Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Facilitator Mode Active</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Cohort RBM&amp;E Readiness &amp; Item Analytics</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Real-time diagnostic telemetry across participants, plausibility weights (1–4), and domain competencies.</p>
+        </div>
+
+        <!-- Data & Portability Toolbar -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="loadSampleCohortData()"
+            class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>Load Sample Cohort</span>
+          </button>
+
+          <button onclick="exportCSV()"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Export CSV</span>
+          </button>
+
+          <button onclick="exportJSON()"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span>Export JSON</span>
+          </button>
+
+          <label class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>Import JSON</span>
+            <input type="file" id="import-json-input" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+
+          <button onclick="openPinSettingsModal()"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-all flex items-center gap-1.5" title="Change Facilitator PIN">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>PIN</span>
+          </button>
+
+          <button onclick="lockFacilitatorSession()"
+            class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Lock</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Participants</span>
+            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="users" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-participants">0</div>
+          <p class="text-xs text-slate-500 mt-1" id="kpi-cohorts-count">Across 0 organizations/cohorts</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mean Weighted Score</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="text-3xl font-extrabold text-slate-900 mt-2">
+            <span id="kpi-mean-score">0.0</span><span class="text-base font-semibold text-slate-400">/40</span>
+          </div>
+          <p class="text-xs font-medium text-emerald-600 mt-1" id="kpi-mean-rate">0.0% average mastery rate</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">4-Pt Exact Accuracy</span>
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="target" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-exact-accuracy">0.0%</div>
+          <p class="text-xs text-slate-500 mt-1">Selections achieving optimal 4-pt weight</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lowest Scoring Item</span>
+            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="text-xl font-extrabold text-slate-900 mt-2 truncate" id="kpi-weakest-topic">N/A</div>
+          <p class="text-xs text-rose-600 font-medium mt-1" id="kpi-weakest-score">Awaiting participant responses</p>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Bar Chart: Question-by-Question Mean Plausibility Score -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Item Performance Profile (Mean Score / 4.0)</h3>
+              <p class="text-xs text-slate-500">Identifies conceptual gaps across the 10 RBM&amp;E core competencies</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 self-start">Scale: 1.0 – 4.0</span>
+          </div>
+          <div class="relative flex-1 min-h-[280px] w-full">
+            <canvas id="itemPerformanceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Doughnut Chart: Cohort Proficiency Distribution -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">Proficiency Tier Breakdown</h3>
+            <p class="text-xs text-slate-500">Distribution of participant readiness levels</p>
+          </div>
+          <div class="relative flex-1 min-h-[240px] w-full flex items-center justify-center">
+            <canvas id="tierDistributionChart"></canvas>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+            <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span>Mastery (90–100%)</div>
+            <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-indigo-500 mr-1.5"></span>Proficient (75–89%)</div>
+            <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5"></span>Developing (55–74%)</div>
+            <div><span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5"></span>Foundational (&lt;55%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Participant Roster & Item Matrix Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Participant Submissions &amp; Attempt Lock Registry</h3>
+            <p class="text-xs text-slate-500">Inspect individual Q1–Q10 weights or reset an individual's single-attempt lock if authorized.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="roster-search" oninput="renderFacilitatorDashboard()" placeholder="Search name, ID, cohort..."
+                class="pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-60" />
+            </div>
+            <select id="roster-tier-filter" onchange="renderFacilitatorDashboard()"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="ALL">All Tiers</option>
+              <option value="Mastery">Mastery (90–100%)</option>
+              <option value="Proficient">Proficient (75–89%)</option>
+              <option value="Developing">Developing (55–74%)</option>
+              <option value="Foundational">Foundational (&lt;55%)</option>
+            </select>
+            <button onclick="confirmClearAllData()"
+              class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Clear All</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-4">Participant</th>
+                <th class="py-3.5 px-4">Cohort / Org</th>
+                <th class="py-3.5 px-3 text-center">Score (/40)</th>
+                <th class="py-3.5 px-3 text-center">Rate</th>
+                <th class="py-3.5 px-4">Tier</th>
+                <th class="py-3.5 px-4 hidden xl:table-cell">Q1–Q10 Weights</th>
+                <th class="py-3.5 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="roster-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="roster-empty-state" class="hidden py-12 px-4 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="inbox" class="w-6 h-6"></i>
+          </div>
+          <h4 class="text-sm font-bold text-slate-900">No Participant Submissions Found</h4>
+          <p class="text-xs text-slate-500 max-w-md mx-auto mt-1">
+            Participants who complete the pre-program assessment will appear here automatically, or you can click <strong>"Load Sample Cohort"</strong> above to preview the analytics.
+          </p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-slate-700">RBM&amp;E Pre-Program Assessment System</span>
+        <span>•</span>
+        <span>Weighted Plausibility Scoring Engine (4–1 Scale)</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="toggleDeployModal(true)" class="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1">
+          <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+          <span>GitHub Pages Deployment Guide</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: FACILITATOR PIN ACCESS GATE                                  -->
+  <!-- ===================================================================== -->
+  <div id="facilitator-gate-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
+      <div class="flex items-center justify-between">
+        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <i data-lucide="shield-alert" class="w-6 h-6"></i>
+        </div>
+        <button onclick="closeFacilitatorGate()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-extrabold text-slate-900">Facilitator Access Gate</h3>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+          Enter the Facilitator PIN to access cohort analytics, item diagnostics, and attempt-lock overrides.
+        </p>
+      </div>
+
+      <form onsubmit="verifyFacilitatorPin(event)" class="space-y-4">
+        <div>
+          <label for="facilitator-pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+            Access Passcode (PIN)
+          </label>
+          <input type="password" id="facilitator-pin-input" required maxlength="12" placeholder="Enter PIN"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-center text-lg font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+            <span>Default Demo PIN: <strong class="font-mono text-indigo-600">2026</strong></span>
+            <span>Customizable inside dashboard</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button type="button" onclick="closeFacilitatorGate()"
+            class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">
+            Cancel
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20">
+            Unlock Dashboard
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: PARTICIPANT DETAIL INSPECTION (FACILITATOR)                  -->
+  <!-- ===================================================================== -->
+  <div id="participant-detail-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900" id="modal-detail-name">Participant Name</h3>
+          <p class="text-xs text-slate-500" id="modal-detail-sub">ID • Cohort • Score</p>
+        </div>
+        <button onclick="closeDetailModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-detail-body" class="p-6 overflow-y-auto space-y-3 text-sm"></div>
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="closeDetailModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Close Inspector</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CHANGE FACILITATOR PIN                                       -->
+  <!-- ===================================================================== -->
+  <div id="pin-settings-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Update Facilitator PIN</h3>
+        <button onclick="closePinSettingsModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveNewPin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">New Passcode (4–12 characters)</label>
+          <input type="text" id="new-pin-input" required minlength="4" maxlength="12" placeholder="e.g., 8842"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closePinSettingsModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Save PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: CUSTOM CONFIRMATION MODAL (Replaces window.confirm)          -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-circle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900" id="confirm-modal-title">Confirm Action</h3>
+          <p class="text-xs text-slate-500 mt-0.5" id="confirm-modal-message">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="confirm-modal-action-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: GITHUB PAGES DEPLOYMENT & FIREBASE SYNC GUIDE                -->
+  <!-- ===================================================================== -->
+  <div id="deploy-guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="github" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-base sm:text-lg font-bold">GitHub Pages Deployment &amp; Architecture Guide</h3>
+        </div>
+        <button onclick="toggleDeployModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-900">
+          <strong>Zero-Build Single-File Architecture:</strong> This entire application (UI, weighted rubric logic, Chart.js analytics, and CSV/JSON portability) runs natively inside a single <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-200">index.html</code> file with zero npm dependencies required.
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-900 text-sm">3-Step GitHub Pages Deployment</h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+            <li>Create a new GitHub repository (e.g., <code class="font-mono text-indigo-600">rbme-pre-assessment</code>) and upload this file as <code class="font-mono text-indigo-600">index.html</code> in the root directory.</li>
+            <li>Navigate to <strong>Settings → Pages</strong> in your GitHub repository.</li>
+            <li>Under <strong>Build and deployment → Source</strong>, select <strong>Deploy from a branch</strong>, choose <code class="font-mono">main</code> / <code class="font-mono">/(root)</code>, and click <strong>Save</strong>. Your live URL will be active within 60 seconds.</li>
+          </ol>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-900 text-sm">Multi-Device Cohort Consolidation</h4>
+          <p>
+            Because GitHub Pages hosts static front-end apps, each participant device stores its locked attempt locally. For classroom workshops, participants can export or submit on shared kiosks, or facilitators can use <strong>Export JSON / Import JSON</strong> in the Facilitator Dashboard to merge multiple workshop stations into one unified cohort report. For automated cloud sync across remote devices, connect a Firebase Realtime Database or Firestore snippet inside the <code class="font-mono text-indigo-600">StorageAdapter</code> module in the script.
+          </p>
+        </div>
+      </div>
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button onclick="toggleDeployModal(false)" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT ENGINE                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * 1. RBM&E ASSESSMENT QUESTION BANK & WEIGHTED RUBRIC (4 = Highest/Optimal, 1 = Least Plausible)
+     * Exact mapping from the faculty rubric table:
+     * Q1:  A=2, B=4, C=1, D=3
+     * Q2:  A=1, B=4, C=2, D=3
+     * Q3:  A=2, B=4, C=1, D=3
+     * Q4:  A=4, B=2, C=1, D=3
+     * Q5:  A=4, B=2, C=3, D=1
+     * Q6:  A=2, B=4, C=1, D=3
+     * Q7:  A=4, B=1, C=3, D=2
+     * Q8:  A=2, B=4, C=1, D=3
+     * Q9:  A=1, B=4, C=2, D=3
+     * Q10: A=4, B=2, C=1, D=3
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        topic: "RBM&E Core Focus",
+        question: "RBM&E primarily focuses on:",
+        rationale: "Result-Based Monitoring & Evaluation shifts management attention from mere administrative compliance (inputs, attendance, or expenditure) toward verifiable achievement of intended developmental outcomes and impacts.",
+        options: [
+          { key: "A", text: "Inputs and activities only", weight: 2 },
+          { key: "B", text: "Achievement of intended results", weight: 4 },
+          { key: "C", text: "Financial reporting only", weight: 1 },
+          { key: "D", text: "Attendance tracking", weight: 3 }
+        ]
+      },
+      {
+        id: 2,
+        topic: "Results Chain Sequence",
+        question: "Which sequence represents a conventional results chain?",
+        rationale: "The canonical RBM&E results chain flows logically from implementation resources to long-term change: Inputs → Activities → Outputs → Outcomes → Impact.",
+        options: [
+          { key: "A", text: "Activities, inputs, impact, outputs, outcomes", weight: 1 },
+          { key: "B", text: "Inputs, activities, outputs, outcomes, impact", weight: 4 },
+          { key: "C", text: "Outputs, inputs, outcomes, activities, impact", weight: 2 },
+          { key: "D", text: "Impact, activities, inputs, outputs, outcomes", weight: 3 }
+        ]
+      },
+      {
+        id: 3,
+        topic: "Definition of Outputs",
+        question: "An output is best described as:",
+        rationale: "Outputs are the immediate, tangible products, goods, or services delivered directly as a result of completed program activities (distinct from consumed inputs or long-term societal impact).",
+        options: [
+          { key: "A", text: "A long-term societal change", weight: 2 },
+          { key: "B", text: "A direct product or service delivered", weight: 4 },
+          { key: "C", text: "A contextual assumption", weight: 1 },
+          { key: "D", text: "A resource consumed", weight: 3 }
+        ]
+      },
+      {
+        id: 4,
+        topic: "Definition of Outcomes",
+        question: "An outcome refers to:",
+        rationale: "Outcomes represent medium-term changes in institutional capacity, stakeholder behavior, practices, or systemic conditions resulting from the uptake of program outputs.",
+        options: [
+          { key: "A", text: "A change in behaviour, capacity or condition", weight: 4 },
+          { key: "B", text: "A list of planned activities", weight: 2 },
+          { key: "C", text: "A budget line", weight: 1 },
+          { key: "D", text: "A data collection tool", weight: 3 }
+        ]
+      },
+      {
+        id: 5,
+        topic: "SMART Indicators",
+        question: "A SMART indicator should be:",
+        rationale: "SMART stands for Specific, Measurable, Achievable, Relevant, and Time-bound—ensuring indicators objectively capture progress within a defined timeframe.",
+        options: [
+          { key: "A", text: "Specific, measurable, achievable, relevant and time-bound", weight: 4 },
+          { key: "B", text: "Simple, managed, approved, reported and tested", weight: 2 },
+          { key: "C", text: "Strategic, monitored, audited, reviewed and tracked", weight: 3 },
+          { key: "D", text: "Specific, monthly, annual, recorded and timely", weight: 1 }
+        ]
+      },
+      {
+        id: 6,
+        topic: "Baseline Fundamentals",
+        question: "A baseline is:",
+        rationale: "A baseline establishes the initial empirical value of an indicator prior to or at the launch of an intervention, serving as the benchmark against which future progress is measured.",
+        options: [
+          { key: "A", text: "The desired future value", weight: 2 },
+          { key: "B", text: "The starting value before or at intervention start", weight: 4 },
+          { key: "C", text: "The annual budget", weight: 1 },
+          { key: "D", text: "The final evaluation report", weight: 3 }
+        ]
+      },
+      {
+        id: 7,
+        topic: "Data Quality Dimensions",
+        question: "Which is a data quality dimension?",
+        rationale: "Completeness (alongside validity, reliability, timeliness, integrity, and precision) is a core standard dimension of M&E data quality assurance.",
+        options: [
+          { key: "A", text: "Completeness", weight: 4 },
+          { key: "B", text: "Popularity", weight: 1 },
+          { key: "C", text: "Complexity", weight: 3 },
+          { key: "D", text: "Visibility", weight: 2 }
+        ]
+      },
+      {
+        id: 8,
+        topic: "Function of Monitoring",
+        question: "Monitoring is generally:",
+        rationale: "Monitoring is the continuous or routine systematic collection and analysis of data on implementation progress and early results to support adaptive management.",
+        options: [
+          { key: "A", text: "A periodic systematic assessment of relevance and impact only", weight: 2 },
+          { key: "B", text: "Continuous or routine tracking of implementation and results", weight: 4 },
+          { key: "C", text: "A one-time audit of expenditure", weight: 1 },
+          { key: "D", text: "A substitute for evaluation", weight: 3 }
+        ]
+      },
+      {
+        id: 9,
+        topic: "Data Disaggregation",
+        question: "Disaggregation helps:",
+        rationale: "Disaggregating data by sex, age, geography, disability, or socioeconomic status uncovers equity gaps and differential results across sub-populations.",
+        options: [
+          { key: "A", text: "Hide variation between participant groups", weight: 1 },
+          { key: "B", text: "Identify differences in results across population groups", weight: 4 },
+          { key: "C", text: "Remove the need for baselines", weight: 2 },
+          { key: "D", text: "Replace indicator definitions", weight: 3 }
+        ]
+      },
+      {
+        id: 10,
+        topic: "Evaluation Questions",
+        question: "An evaluation question should:",
+        rationale: "High-utility evaluation questions are anchored directly in the program's theory of change/intended results and tailored to inform concrete stakeholder decisions.",
+        options: [
+          { key: "A", text: "Be linked to intended results and decision needs", weight: 4 },
+          { key: "B", text: "Only ask how many activities occurred", weight: 2 },
+          { key: "C", text: "Avoid evidence sources", weight: 1 },
+          { key: "D", text: "Be unrelated to the program logic", weight: 3 }
+        ]
+      }
+    ];
+
+    /**
+     * 2. STORAGE ADAPTER & APPLICATION STATE
+     * Designed for seamless localStorage persistence on GitHub Pages, with clean hooks for optional Firebase sync.
+     */
+    const STORAGE_KEYS = {
+      SUBMISSIONS: 'rbme_assessment_submissions_v1',
+      FACILITATOR_PIN: 'rbme_facilitator_pin_v1'
+    };
+
+    const StorageAdapter = {
+      getSubmissions() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
+          return raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          console.error('Storage read error:', err);
+          return [];
+        }
+      },
+      saveSubmissions(list) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(list));
+          updateSubmissionBadge();
+        } catch (err) {
+          console.error('Storage write error:', err);
+          showToast('Browser storage quota exceeded. Please export JSON backup.', 'error');
+        }
+      },
+      findByParticipantId(participantId) {
+        const normalized = participantId.trim().toLowerCase();
+        return this.getSubmissions().find(s => s.participantId.trim().toLowerCase() === normalized);
+      },
+      addSubmission(record) {
+        const list = this.getSubmissions();
+        list.push(record);
+        this.saveSubmissions(list);
+      },
+      getPin() {
+        return localStorage.getItem(STORAGE_KEYS.FACILITATOR_PIN) || '2026';
+      },
+      setPin(newPin) {
+        localStorage.setItem(STORAGE_KEYS.FACILITATOR_PIN, newPin);
+      }
+    };
+
+    let appState = {
+      currentView: 'participant',
+      facilitatorUnlocked: false,
+      activeParticipant: null,
+      draftAnswers: {}, // { [questionId]: 'A' | 'B' | 'C' | 'D' }
+      charts: {
+        itemChart: null,
+        tierChart: null
+      }
+    };
+
+    /**
+     * 3. INITIALIZATION & UI HELPERS
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateSubmissionBadge();
+    });
+
+    function updateSubmissionBadge() {
+      const count = StorageAdapter.getSubmissions().length;
+      const badge = document.getElementById('submission-count-badge');
+      if (badge) badge.textContent = count;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const icons = {
+        success: 'check-circle',
+        error: 'alert-octagon',
+        warning: 'alert-triangle',
+        info: 'info'
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+        <span class="flex-1">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function classifyProficiency(percentage) {
+      if (percentage >= 90) {
+        return {
+          tier: 'Mastery',
+          badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          commentary: 'Demonstrates command of core RBM&E architecture, results-chain causality, SMART indicator criteria, and evaluation governance. Ready for advanced theory-of-change and impact evaluation modules.'
+        };
+      } else if (percentage >= 75) {
+        return {
+          tier: 'Proficient',
+          badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+          commentary: 'Solid foundational grasp of RBM&E concepts with minor conceptual nuances to sharpen around indicator operationalization or evaluation boundaries.'
+        };
+      } else if (percentage >= 55) {
+        return {
+          tier: 'Developing',
+          badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+          commentary: 'Working familiarity with monitoring terminology, though key distinctions between outputs, outcomes, and routine monitoring vs. evaluation require reinforcement during workshop sessions.'
+        };
+      } else {
+        return {
+          tier: 'Foundational',
+          badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+          commentary: 'Early-stage exposure to Result-Based Management. Recommend focused review of the results chain sequence, baseline benchmarking, and data quality dimensions prior to applied exercises.'
+        };
+      }
+    }
+
+    /**
+     * 4. NAVIGATION & VIEW SWITCHING
+     */
+    function switchView(viewName) {
+      appState.currentView = viewName;
+      const participantSection = document.getElementById('view-participant');
+      const facilitatorSection = document.getElementById('view-facilitator');
+      const btnPart = document.getElementById('nav-participant-btn');
+      const btnFac = document.getElementById('nav-facilitator-btn');
+
+      if (viewName === 'participant') {
+        participantSection.classList.remove('hidden');
+        facilitatorSection.classList.add('hidden');
+        btnPart.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+        btnFac.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80';
+      } else {
+        participantSection.classList.add('hidden');
+        facilitatorSection.classList.remove('hidden');
+        btnFac.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm';
+        btnPart.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200/80';
+        renderFacilitatorDashboard();
+      }
+      lucide.createIcons();
+    }
+
+    /**
+     * 5. PARTICIPANT REGISTRATION & SINGLE-ATTEMPT ENFORCEMENT
+     */
+    function handleStartAssessment(event) {
+      event.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const participantId = document.getElementById('reg-id').value.trim();
+      const organization = document.getElementById('reg-org').value.trim();
+
+      if (!name || !participantId || !organization) {
+        showToast('Please complete all required registration fields.', 'warning');
+        return;
+      }
+
+      // Check Single-Attempt Lock
+      const existingRecord = StorageAdapter.findByParticipantId(participantId);
+      if (existingRecord) {
+        showToast('Single-attempt lock triggered: displaying your completed record.', 'warning');
+        renderLockedResultScreen(existingRecord);
+        return;
+      }
+
+      // Initialize new assessment session
+      appState.activeParticipant = { name, participantId, organization };
+      appState.draftAnswers = {};
+
+      document.getElementById('registration-card').classList.add('hidden');
+      document.getElementById('result-workspace').classList.add('hidden');
+      document.getElementById('assessment-workspace').classList.remove('hidden');
+
+      // Populate active header
+      const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('active-participant-initials').textContent = initials || 'PT';
+      document.getElementById('active-participant-display').textContent = name;
+      document.getElementById('active-participant-meta').textContent = `${participantId} • ${organization}`;
+
+      renderQuestions();
+      updateAssessmentProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function returnToRegistration() {
+      appState.activeParticipant = null;
+      appState.draftAnswers = {};
+      document.getElementById('registration-form').reset();
+      document.getElementById('result-workspace').classList.add('hidden');
+      document.getElementById('assessment-workspace').classList.add('hidden');
+      document.getElementById('registration-card').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 6. RENDERING & INTERACTING WITH THE 10 QUESTIONS
+     */
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = QUESTION_BANK.map((q, idx) => {
+        const selectedKey = appState.draftAnswers[q.id];
+        return `
+          <div class="bg-white rounded-2xl border ${selectedKey ? 'border-indigo-200 ring-1 ring-indigo-500/10' : 'border-slate-200'} shadow-sm p-6 sm:p-7 transition-all" id="q-card-${q.id}">
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl ${selectedKey ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'} font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors" id="q-badge-${q.id}">
+                  ${idx + 1}
+                </span>
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(q.topic)}</span>
+                  <h4 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">${escapeHtml(q.question)}</h4>
+                </div>
+              </div>
+              <span class="text-xs font-semibold ${selectedKey ? 'text-emerald-600' : 'text-slate-400'} shrink-0" id="q-status-${q.id}">
+                ${selectedKey ? 'Selected' : 'Required'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5 pl-0 sm:pl-11">
+              ${q.options.map(opt => {
+                const isSelected = selectedKey === opt.key;
+                return `
+                  <button type="button"
+                    onclick="selectOption(${q.id}, '${opt.key}')"
+                    id="opt-btn-${q.id}-${opt.key}"
+                    class="option-card w-full text-left p-3.5 sm:p-4 rounded-xl border flex items-center gap-3.5 ${
+                      isSelected
+                        ? 'bg-indigo-50/90 border-indigo-600 text-indigo-950 shadow-sm'
+                        : 'bg-slate-50/60 hover:bg-slate-100/80 border-slate-200 text-slate-800'
+                    }">
+                    <span class="w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 transition-colors ${
+                      isSelected ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-300 text-slate-600'
+                    }">
+                      ${opt.key}
+                    </span>
+                    <span class="text-sm font-medium leading-snug">${escapeHtml(opt.text)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectOption(questionId, optionKey) {
+      appState.draftAnswers[questionId] = optionKey;
+
+      // Update card visual state cleanly without re-rendering whole page
+      const q = QUESTION_BANK.find(item => item.id === questionId);
+      const card = document.getElementById(`q-card-${questionId}`);
+      const badge = document.getElementById(`q-badge-${questionId}`);
+      const status = document.getElementById(`q-status-${questionId}`);
+
+      card.classList.remove('border-slate-200');
+      card.classList.add('border-indigo-200', 'ring-1', 'ring-indigo-500/10');
+      badge.className = 'w-8 h-8 rounded-xl bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors';
+      status.className = 'text-xs font-semibold text-emerald-600 shrink-0';
+      status.textContent = 'Selected';
+
+      q.options.forEach(opt => {
+        const btn = document.getElementById(`opt-btn-${questionId}-${opt.key}`);
+        const letterBox = btn.querySelector('span:first-child');
+        if (opt.key === optionKey) {
+          btn.className = 'option-card w-full text-left p-3.5 sm:p-4 rounded-xl border flex items-center gap-3.5 bg-indigo-50/90 border-indigo-600 text-indigo-950 shadow-sm';
+          letterBox.className = 'w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 transition-colors bg-indigo-600 text-white';
+        } else {
+          btn.className = 'option-card w-full text-left p-3.5 sm:p-4 rounded-xl border flex items-center gap-3.5 bg-slate-50/60 hover:bg-slate-100/80 border-slate-200 text-slate-800';
+          letterBox.className = 'w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center shrink-0 transition-colors bg-white border border-slate-300 text-slate-600';
+        }
+      });
+
+      updateAssessmentProgress();
+    }
+
+    function updateAssessmentProgress() {
+      const answeredCount = Object.keys(appState.draftAnswers).length;
+      const pct = (answeredCount / QUESTION_BANK.length) * 100;
+      document.getElementById('progress-text').textContent = `${answeredCount} / 10 Answered`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+    }
+
+    /**
+     * 7. ASSESSMENT SUBMISSION, WEIGHTED SCORING & RESULT REVEAL
+     */
+    function submitAssessment() {
+      if (!appState.activeParticipant) return;
+
+      // Verify all 10 questions are answered
+      const unanswered = QUESTION_BANK.filter(q => !appState.draftAnswers[q.id]);
+      if (unanswered.length > 0) {
+        const firstMissing = unanswered[0];
+        showToast(`Please answer all 10 questions before submitting (${unanswered.length} remaining).`, 'warning');
+        const el = document.getElementById(`q-card-${firstMissing.id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // Double-check single-attempt lock before persisting
+      if (StorageAdapter.findByParticipantId(appState.activeParticipant.participantId)) {
+        showToast('An attempt for this Participant ID was already recorded.', 'error');
+        return;
+      }
+
+      // Compute weighted score (max 40)
+      let totalScore = 0;
+      let optimalCount = 0;
+      const responses = QUESTION_BANK.map(q => {
+        const chosenKey = appState.draftAnswers[q.id];
+        const chosenObj = q.options.find(o => o.key === chosenKey);
+        const optimalObj = q.options.find(o => o.weight === 4);
+        totalScore += chosenObj.weight;
+        if (chosenObj.weight === 4) optimalCount++;
+
+        return {
+          questionId: q.id,
+          selectedKey: chosenKey,
+          selectedText: chosenObj.text,
+          weight: chosenObj.weight,
+          optimalKey: optimalObj.key,
+          optimalText: optimalObj.text
+        };
+      });
+
+      const maxScore = 40;
+      const percentage = Math.round((totalScore / maxScore) * 1000) / 10; // 1 decimal place
+      const proficiency = classifyProficiency(percentage);
+
+      const submissionRecord = {
+        id: 'SUB-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+        name: appState.activeParticipant.name,
+        participantId: appState.activeParticipant.participantId,
+        organization: appState.activeParticipant.organization,
+        submittedAt: new Date().toISOString(),
+        totalScore,
+        maxScore,
+        percentage,
+        optimalCount,
+        tier: proficiency.tier,
+        responses
+      };
+
+      StorageAdapter.addSubmission(submissionRecord);
+      showToast('Assessment submitted! Your weighted mastery rate is now unlocked.', 'success');
+      renderLockedResultScreen(submissionRecord);
+    }
+
+    function renderLockedResultScreen(record) {
+      document.getElementById('registration-card').classList.add('hidden');
+      document.getElementById('assessment-workspace').classList.add('hidden');
+      document.getElementById('result-workspace').classList.remove('hidden');
+
+      const prof = classifyProficiency(record.percentage);
+      const formattedDate = new Date(record.submittedAt).toLocaleString([], {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      });
+
+      document.getElementById('locked-record-meta').textContent =
+        `Participant ID "${record.participantId}" completed this assessment on ${formattedDate}. Re-attempts are disabled.`;
+      document.getElementById('res-tier-badge').textContent = `${prof.tier} Level`;
+      document.getElementById('res-tier-badge').className =
+        `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${prof.badgeClass}`;
+      document.getElementById('res-participant-name').textContent = record.name;
+      document.getElementById('res-participant-details').textContent =
+        `${record.participantId} • ${record.organization} • Submitted ${formattedDate}`;
+      document.getElementById('res-raw-score').textContent = record.totalScore;
+      document.getElementById('res-percentage').textContent = `${record.percentage}%`;
+      document.getElementById('res-optimal-count').textContent = record.optimalCount;
+      document.getElementById('res-faculty-commentary').textContent = prof.commentary;
+
+      // Render detailed diagnostic breakdown
+      const listEl = document.getElementById('result-breakdown-list');
+      listEl.innerHTML = record.responses.map((resp, idx) => {
+        const qMeta = QUESTION_BANK.find(q => q.id === resp.questionId);
+        const weightBadgeStyles = {
+          4: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          3: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+          2: 'bg-amber-100 text-amber-800 border-amber-200',
+          1: 'bg-rose-100 text-rose-800 border-rose-200'
+        };
+        const isOptimal = resp.weight === 4;
+
+        return `
+          <div class="rounded-xl border ${isOptimal ? 'border-emerald-200/80 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/40'} p-4 sm:p-5 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="font-bold text-slate-900 text-sm">
+                <span class="text-indigo-600 mr-1">Q${idx + 1}.</span> ${escapeHtml(qMeta.question)}
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold border self-start sm:self-auto shrink-0 ${weightBadgeStyles[resp.weight]}">
+                ${resp.weight} / 4 pts
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-lg bg-white border border-slate-200/90">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Your Selection (${resp.selectedKey})</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(resp.selectedText)}</span>
+              </div>
+              <div class="p-3 rounded-lg ${isOptimal ? 'bg-emerald-50 border-emerald-200' : 'bg-indigo-50/60 border-indigo-200/80'} border">
+                <span class="block text-[10px] font-bold uppercase tracking-wider ${isOptimal ? 'text-emerald-700' : 'text-indigo-700'} mb-0.5">
+                  Optimal 4-Pt Benchmark (${resp.optimalKey})
+                </span>
+                <span class="font-semibold text-slate-900">${escapeHtml(resp.optimalText)}</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600 leading-relaxed pt-1">
+              <strong class="text-slate-700">Consultant Note:</strong> ${escapeHtml(qMeta.rationale)}
+            </p>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * 8. FACILITATOR AUTHENTICATION GATE & PIN MANAGEMENT
+     */
+    function openFacilitatorGate() {
+      if (appState.facilitatorUnlocked) {
+        switchView('facilitator');
+        return;
+      }
+      document.getElementById('facilitator-pin-input').value = '';
+      document.getElementById('facilitator-gate-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('facilitator-pin-input').focus(), 80);
+    }
+
+    function closeFacilitatorGate() {
+      document.getElementById('facilitator-gate-modal').classList.add('hidden');
+    }
+
+    function verifyFacilitatorPin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('facilitator-pin-input').value.trim();
+      const validPin = StorageAdapter.getPin();
+
+      if (entered === validPin) {
+        appState.facilitatorUnlocked = true;
+        closeFacilitatorGate();
+        showToast('Facilitator Analytics Dashboard unlocked.', 'success');
+        switchView('facilitator');
+      } else {
+        showToast('Invalid Facilitator PIN. Default demo PIN is 2026.', 'error');
+        document.getElementById('facilitator-pin-input').select();
+      }
+    }
+
+    function lockFacilitatorSession() {
+      appState.facilitatorUnlocked = false;
+      showToast('Facilitator session locked.', 'info');
+      switchView('participant');
+    }
+
+    function openPinSettingsModal() {
+      document.getElementById('new-pin-input').value = StorageAdapter.getPin();
+      document.getElementById('pin-settings-modal').classList.remove('hidden');
+    }
+
+    function closePinSettingsModal() {
+      document.getElementById('pin-settings-modal').classList.add('hidden');
+    }
+
+    function saveNewPin(event) {
+      event.preventDefault();
+      const nextPin = document.getElementById('new-pin-input').value.trim();
+      if (nextPin.length < 4) {
+        showToast('PIN must be at least 4 characters.', 'warning');
+        return;
+      }
+      StorageAdapter.setPin(nextPin);
+      closePinSettingsModal();
+      showToast('Facilitator PIN updated successfully.', 'success');
+    }
+
+    /**
+     * 9. FACILITATOR ANALYTICS DASHBOARD, CHARTS & ROSTER
+     */
+    function renderFacilitatorDashboard() {
+      const allSubmissions = StorageAdapter.getSubmissions();
+      const searchQuery = (document.getElementById('roster-search')?.value || '').trim().toLowerCase();
+      const tierFilter = document.getElementById('roster-tier-filter')?.value || 'ALL';
+
+      // KPIs across all submissions
+      const total = allSubmissions.length;
+      const cohorts = new Set(allSubmissions.map(s => s.organization.trim().toLowerCase())).size;
+      const meanScore = total ? (allSubmissions.reduce((acc, s) => acc + s.totalScore, 0) / total) : 0;
+      const meanRate = total ? (allSubmissions.reduce((acc, s) => acc + s.percentage, 0) / total) : 0;
+      const totalAnswers = total * 10;
+      const totalOptimal = allSubmissions.reduce((acc, s) => acc + s.optimalCount, 0);
+      const exactAccuracy = totalAnswers ? ((totalOptimal / totalAnswers) * 100) : 0;
+
+      // Per-question mean scores (Q1..Q10)
+      const questionMeans = QUESTION_BANK.map(q => {
+        if (!total) return 0;
+        const sum = allSubmissions.reduce((acc, sub) => {
+          const r = sub.responses.find(item => item.questionId === q.id);
+          return acc + (r ? r.weight : 0);
+        }, 0);
+        return Number((sum / total).toFixed(2));
+      });
+
+      // Find weakest topic
+      let weakestTopic = 'N/A';
+      let weakestSub = 'Awaiting participant responses';
+      if (total > 0) {
+        let minVal = 5;
+        let minIdx = 0;
+        questionMeans.forEach((val, i) => {
+          if (val < minVal) {
+            minVal = val;
+            minIdx = i;
+          }
+        });
+        weakestTopic = `Q${minIdx + 1}: ${QUESTION_BANK[minIdx].topic}`;
+        weakestSub = `Mean weight ${minVal.toFixed(2)} / 4.00`;
+      }
+
+      // Update KPI Cards
+      document.getElementById('kpi-total-participants').textContent = total;
+      document.getElementById('kpi-cohorts-count').textContent = `Across ${cohorts} organization${cohorts === 1 ? '' : 's'}`;
+      document.getElementById('kpi-mean-score').textContent = meanScore.toFixed(1);
+      document.getElementById('kpi-mean-rate').textContent = `${meanRate.toFixed(1)}% average mastery rate`;
+      document.getElementById('kpi-exact-accuracy').textContent = `${exactAccuracy.toFixed(1)}%`;
+      document.getElementById('kpi-weakest-topic').textContent = weakestTopic;
+      document.getElementById('kpi-weakest-score').textContent = weakestSub;
+
+      // Render Charts
+      renderCharts(allSubmissions, questionMeans);
+
+      // Filter Roster Table
+      const filtered = allSubmissions.filter(sub => {
+        const matchesTier = tierFilter === 'ALL' || sub.tier === tierFilter;
+        const matchesQuery = !searchQuery ||
+          sub.name.toLowerCase().includes(searchQuery) ||
+          sub.participantId.toLowerCase().includes(searchQuery) ||
+          sub.organization.toLowerCase().includes(searchQuery);
+        return matchesTier && matchesQuery;
+      });
+
+      const tbody = document.getElementById('roster-table-body');
+      const emptyState = document.getElementById('roster-empty-state');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = filtered.slice().reverse().map(sub => {
+          const prof = classifyProficiency(sub.percentage);
+          const weightPills = sub.responses.map(r => {
+            const bg = r.weight === 4 ? 'bg-emerald-500 text-white'
+                     : r.weight === 3 ? 'bg-indigo-500 text-white'
+                     : r.weight === 2 ? 'bg-amber-400 text-slate-900'
+                     : 'bg-rose-500 text-white';
+            return `<span title="Q${r.questionId}: ${r.weight} pts" class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-bold ${bg}">${r.weight}</span>`;
+          }).join('');
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition-colors">
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(sub.name)}</div>
+                <div class="text-[11px] text-slate-500 font-mono">${escapeHtml(sub.participantId)}</div>
+              </td>
+              <td class="py-3.5 px-4 text-xs text-slate-700">${escapeHtml(sub.organization)}</td>
+              <td class="py-3.5 px-3 text-center font-extrabold text-slate-900 text-xs sm:text-sm">${sub.totalScore}<span class="text-slate-400 font-normal">/40</span></td>
+              <td class="py-3.5 px-3 text-center font-bold text-indigo-600 text-xs sm:text-sm">${sub.percentage}%</td>
+              <td class="py-3.5 px-4">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${prof.badgeClass}">${sub.tier}</span>
+              </td>
+              <td class="py-3.5 px-4 hidden xl:table-cell">
+                <div class="flex items-center gap-1">${weightPills}</div>
+              </td>
+              <td class="py-3.5 px-4 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <button onclick="inspectSubmission('${escapeHtml(sub.id)}')"
+                    class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-all" title="Inspect Responses">
+                    Inspect
+                  </button>
+                  <button onclick="confirmResetParticipant('${escapeHtml(sub.id)}', '${escapeHtml(sub.name)}')"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all" title="Reset Attempt Lock">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function renderCharts(submissions, questionMeans) {
+      // 1. Bar Chart: Q1-Q10 Mean Plausibility Score
+      const ctxBar = document.getElementById('itemPerformanceChart').getContext('2d');
+      if (appState.charts.itemChart) appState.charts.itemChart.destroy();
+
+      const barColors = questionMeans.map(val => {
+        if (val >= 3.5) return '#10b981'; // Emerald
+        if (val >= 2.8) return '#6366f1'; // Indigo
+        if (val >= 2.0) return '#f59e0b'; // Amber
+        return '#f43f5e';                 // Rose
+      });
+
+      appState.charts.itemChart = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+          labels: QUESTION_BANK.map(q => `Q${q.id}`),
+          datasets: [{
+            label: 'Mean Plausibility Score (1–4)',
+            data: questionMeans,
+            backgroundColor: barColors,
+            borderRadius: 8,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              min: 0,
+              max: 4,
+              ticks: { stepSize: 1, font: { family: 'Inter', size: 11 } },
+              grid: { color: '#f1f5f9' }
+            },
+            x: {
+              ticks: { font: { family: 'Inter', weight: '600', size: 11 } },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  return `Q${idx + 1}: ${QUESTION_BANK[idx].topic}`;
+                },
+                label: (ctx) => `Cohort Mean: ${ctx.parsed.y.toFixed(2)} / 4.00`
+              }
+            }
+          }
+        }
+      });
+
+      // 2. Doughnut Chart: Tier Distribution
+      const ctxDoughnut = document.getElementById('tierDistributionChart').getContext('2d');
+      if (appState.charts.tierChart) appState.charts.tierChart.destroy();
+
+      const tierCounts = { Mastery: 0, Proficient: 0, Developing: 0, Foundational: 0 };
+      submissions.forEach(s => {
+        if (tierCounts[s.tier] !== undefined) tierCounts[s.tier]++;
+      });
+
+      const hasData = submissions.length > 0;
+      appState.charts.tierChart = new Chart(ctxDoughnut, {
+        type: 'doughnut',
+        data: {
+          labels: ['Mastery', 'Proficient', 'Developing', 'Foundational'],
+          datasets: [{
+            data: hasData
+              ? [tierCounts.Mastery, tierCounts.Proficient, tierCounts.Developing, tierCounts.Foundational]
+              : [1],
+            backgroundColor: hasData
+              ? ['#10b981', '#6366f1', '#f59e0b', '#f43f5e']
+              : ['#e2e8f0'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              enabled: hasData
+            }
+          }
+        }
+      });
+    }
+
+    function inspectSubmission(subId) {
+      const sub = StorageAdapter.getSubmissions().find(s => s.id === subId);
+      if (!sub) return;
+
+      document.getElementById('modal-detail-name').textContent = `${sub.name} (${sub.participantId})`;
+      document.getElementById('modal-detail-sub').textContent =
+        `${sub.organization} • Score: ${sub.totalScore}/40 (${sub.percentage}%) • Tier: ${sub.tier}`;
+
+      const body = document.getElementById('modal-detail-body');
+      body.innerHTML = sub.responses.map((r, idx) => {
+        const q = QUESTION_BANK.find(item => item.id === r.questionId);
+        const badgeColor = r.weight === 4 ? 'bg-emerald-100 text-emerald-800'
+                         : r.weight === 3 ? 'bg-indigo-100 text-indigo-800'
+                         : r.weight === 2 ? 'bg-amber-100 text-amber-800'
+                         : 'bg-rose-100 text-rose-800';
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-slate-900 text-xs">Q${idx + 1}. ${escapeHtml(q.question)}</div>
+              <div class="text-xs text-slate-600 mt-1">
+                Selected <strong>(${r.selectedKey})</strong>: ${escapeHtml(r.selectedText)}
+              </div>
+              ${r.weight < 4 ? `<div class="text-[11px] text-emerald-700 mt-0.5">Optimal (${r.optimalKey}): ${escapeHtml(r.optimalText)}</div>` : ''}
+            </div>
+            <span class="px-2 py-1 rounded-md text-xs font-bold shrink-0 ${badgeColor}">${r.weight} pts</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('participant-detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('participant-detail-modal').classList.add('hidden');
+    }
+
+    /**
+     * 10. CONFIRMATION DIALOGS & RESET / OVERRIDE CONTROLS
+     */
+    let pendingConfirmCallback = null;
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-modal-action-btn').onclick = () => {
+        if (pendingConfirmCallback) pendingConfirmCallback();
+        closeConfirmModal();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    function confirmResetParticipant(subId, participantName) {
+      openConfirmModal(
+        'Reset Participant Attempt Lock?',
+        `This will delete ${participantName}'s recorded submission and allow them to retake the assessment.`,
+        () => {
+          const updated = StorageAdapter.getSubmissions().filter(s => s.id !== subId);
+          StorageAdapter.saveSubmissions(updated);
+          renderFacilitatorDashboard();
+          showToast(`Attempt reset for ${participantName}.`, 'info');
+        }
+      );
+    }
+
+    function confirmClearAllData() {
+      openConfirmModal(
+        'Clear All Cohort Records?',
+        'This permanently erases all stored participant submissions from this browser. Export a CSV/JSON backup first if needed.',
+        () => {
+          StorageAdapter.saveSubmissions([]);
+          renderFacilitatorDashboard();
+          showToast('All cohort records cleared.', 'info');
+        }
+      );
+    }
+
+    /**
+     * 11. SAMPLE COHORT GENERATOR & CSV/JSON EXPORT-IMPORT
+     */
+    function loadSampleCohortData() {
+      const sampleProfiles = [
+        { name: 'Elena Rostova', id: 'PART-101', org: 'Ministry of Planning — Cohort A', choices: ['B','B','B','A','A','B','A','B','B','A'] }, // 40/40 Mastery
+        { name: 'Carlos Mendoza', id: 'PART-102', org: 'Regional Health Directorate', choices: ['B','B','B','A','C','B','A','B','B','A'] }, // 39/40 Mastery
+        { name: 'Amina Diallo', id: 'PART-103', org: 'UNDP Field Operations', choices: ['D','B','B','A','A','D','A','D','B','A'] }, // 37/40 Mastery
+        { name: 'David Chen', id: 'PART-104', org: 'Department of Education', choices: ['B','D','D','D','A','B','C','B','D','A'] }, // 34/40 Proficient
+        { name: 'Grace Okafor', id: 'PART-105', org: 'Social Welfare Agency', choices: ['A','B','B','A','C','A','A','D','B','D'] }, // 32/40 Proficient
+        { name: 'Mateo Silva', id: 'PART-106', org: 'Agricultural Extension Unit', choices: ['D','C','D','B','B','B','D','A','D','B'] }, // 25/40 Developing
+        { name: 'Siti Rahmawati', id: 'PART-107', org: 'Municipal Infrastructure Office', choices: ['A','A','A','B','D','A','B','C','C','C'] } // 16/40 Foundational
+      ];
+
+      const existing = StorageAdapter.getSubmissions();
+      let addedCount = 0;
+
+      sampleProfiles.forEach((profile, pIdx) => {
+        if (existing.some(e => e.participantId.toLowerCase() === profile.id.toLowerCase())) return;
+
+        let totalScore = 0;
+        let optimalCount = 0;
+        const responses = QUESTION_BANK.map((q, qIdx) => {
+          const chosenKey = profile.choices[qIdx];
+          const chosenObj = q.options.find(o => o.key === chosenKey);
+          const optimalObj = q.options.find(o => o.weight === 4);
+          totalScore += chosenObj.weight;
+          if (chosenObj.weight === 4) optimalCount++;
+          return {
+            questionId: q.id,
+            selectedKey: chosenKey,
+            selectedText: chosenObj.text,
+            weight: chosenObj.weight,
+            optimalKey: optimalObj.key,
+            optimalText: optimalObj.text
+          };
+        });
+
+        const percentage = Math.round((totalScore / 40) * 1000) / 10;
+        const prof = classifyProficiency(percentage);
+
+        existing.push({
+          id: 'SAMPLE-' + (1000 + pIdx),
+          name: profile.name,
+          participantId: profile.id,
+          organization: profile.org,
+          submittedAt: new Date(Date.now() - (pIdx * 600000)).toISOString(),
+          totalScore,
+          maxScore: 40,
+          percentage,
+          optimalCount,
+          tier: prof.tier,
+          responses
+        });
+        addedCount++;
+      });
+
+      StorageAdapter.saveSubmissions(existing);
+      renderFacilitatorDashboard();
+      if (addedCount > 0) {
+        showToast(`Loaded ${addedCount} sample RBM&E participant records.`, 'success');
+      } else {
+        showToast('Sample cohort records are already loaded.', 'info');
+      }
+    }
+
+    function exportCSV() {
+      const list = StorageAdapter.getSubmissions();
+      if (!list.length) {
+        showToast('No submissions available to export.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'Participant Name', 'Participant ID', 'Organization/Cohort', 'Submitted At',
+        'Total Score (/40)', 'Mastery Rate (%)', 'Proficiency Tier', '4-Pt Count',
+        'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10'
+      ];
+
+      const rows = list.map(s => {
+        const qWeights = QUESTION_BANK.map(q => {
+          const r = s.responses.find(item => item.questionId === q.id);
+          return r ? r.weight : 0;
+        });
+        return [
+          `"${s.name.replace(/"/g, '""')}"`,
+          `"${s.participantId.replace(/"/g, '""')}"`,
+          `"${s.organization.replace(/"/g, '""')}"`,
+          `"${s.submittedAt}"`,
+          s.totalScore,
+          s.percentage,
+          `"${s.tier}"`,
+          s.optimalCount,
+          ...qWeights
+        ].join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      triggerDownload(csvContent, `RBME_PreAssessment_Cohort_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
+      showToast('CSV report downloaded.', 'success');
+    }
+
+    function exportJSON() {
+      const list = StorageAdapter.getSubmissions();
+      if (!list.length) {
+        showToast('No submissions available to export.', 'warning');
+        return;
+      }
+      const jsonStr = JSON.stringify({ exportedAt: new Date().toISOString(), records: list }, null, 2);
+      triggerDownload(jsonStr, `RBME_Cohort_Backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+      showToast('JSON cohort archive downloaded.', 'success');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const incoming = Array.isArray(parsed) ? parsed : (parsed.records || []);
+          if (!Array.isArray(incoming)) throw new Error('Invalid format');
+
+          const existing = StorageAdapter.getSubmissions();
+          let merged = 0;
+
+          incoming.forEach(item => {
+            if (item && item.participantId && Array.isArray(item.responses)) {
+              const dup = existing.some(ex => ex.participantId.trim().toLowerCase() === item.participantId.trim().toLowerCase());
+              if (!dup) {
+                existing.push(item);
+                merged++;
+              }
+            }
+          });
+
+          StorageAdapter.saveSubmissions(existing);
+          renderFacilitatorDashboard();
+          showToast(`Imported and merged ${merged} new participant record(s).`, 'success');
+        } catch (err) {
+          showToast('Failed to import JSON file. Verify file format.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function toggleDeployModal(show) {
+      const modal = document.getElementById('deploy-guide-modal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

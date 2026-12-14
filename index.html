@@ -12,9 +12,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <!-- Firebase Realtime Database: cloud persistence and live multi-device sync -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <!-- Shared multi-device storage: Google Apps Script + Google Sheets (no Firebase) -->
   <!-- Lucide Icons via CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>
@@ -663,14 +661,14 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 5: GITHUB PAGES DEPLOYMENT & FIREBASE SYNC GUIDE                -->
+  <!-- MODAL 5: GITHUB PAGES DEPLOYMENT & GOOGLE SHEETS SYNC GUIDE                -->
   <!-- ===================================================================== -->
   <div id="deploy-guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
       <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
         <div class="flex items-center gap-2.5">
           <i data-lucide="github" class="w-5 h-5 text-emerald-400"></i>
-          <h3 class="text-base sm:text-lg font-bold">GitHub Pages Deployment &amp; Architecture Guide</h3>
+          <h3 class="text-base sm:text-lg font-bold">GitHub Pages Deployment &amp; Google Sheets Sync Guide</h3>
         </div>
         <button onclick="toggleDeployModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -691,19 +689,20 @@
         </div>
 
         <div class="space-y-2">
-          <h4 class="font-bold text-slate-900 text-sm">Firebase setup (required for live sync)</h4>
+          <h4 class="font-bold text-slate-900 text-sm">Google Sheets setup (required for cross-device sync)</h4>
           <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
-            <li>Create a Firebase project, register a Web App, and create a Realtime Database.</li>
-            <li>Copy the web app config into <code class="font-mono text-indigo-600">FIREBASE_CONFIG</code> in the application script. Replace every placeholder, including <code class="font-mono">databaseURL</code>.</li>
-            <li>Publish Realtime Database Security Rules, reload the GitHub Pages site, and confirm the lower-left status reads <strong>LIVE CLOUD SYNC • Connected</strong>.</li>
+            <li>Create a Google Sheet and open <strong>Extensions → Apps Script</strong>.</li>
+            <li>Paste the companion <code class="font-mono text-indigo-600">RBME_Sync_WebApp.gs</code> into the editor. Set a long random <code class="font-mono">API_KEY</code>.</li>
+            <li>Deploy as a Web App, execute as the deployment owner, and select an access policy appropriate to your organization.</li>
+            <li>Copy the Web App URL and paste it plus the same API key into <code class="font-mono text-indigo-600">SYNC_CONFIG</code> in this HTML file.</li>
           </ol>
-          <p class="text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3"><strong>Security limitation:</strong> The facilitator PIN is a client-side convenience gate, not secure authorization. A static public page cannot protect facilitator functions or participant data by itself. Before using real personal data, add Firebase Authentication and server-enforced facilitator roles/claims with restrictive database rules. Never use open read/write rules in production.</p>
+          <p class="text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3"><strong>Security note:</strong> A key embedded in public HTML is visible to users. The facilitator PIN is also only a client-side convenience gate. Use non-sensitive pilot data only unless you add Workspace identity verification and server-side role authorization in Apps Script.</p>
         </div>
 
         <div class="space-y-2">
           <h4 class="font-bold text-slate-900 text-sm">Multi-Device Cohort Consolidation</h4>
           <p>
-            GitHub Pages serves the static portal; Firebase Realtime Database stores submissions centrally. Once the Firebase web config is added and database rules are published, the facilitator dashboard receives live updates across devices. Each submission uses an atomic database transaction keyed by normalized Participant ID to enforce one official attempt across devices. CSV/JSON export remains available for backups.
+            GitHub Pages serves the portal while Google Apps Script and a Google Sheet provide shared storage. Participant devices send completed records to the web app. Apps Script uses LockService to prevent duplicate Participant IDs, and facilitator devices poll the shared roster every five seconds. CSV/JSON export remains available for backups.
           </p>
         </div>
       </div>
@@ -856,7 +855,7 @@
 
     /**
      * 2. STORAGE ADAPTER & APPLICATION STATE
-     * Designed for seamless localStorage persistence on GitHub Pages, with clean hooks for optional Firebase sync.
+     * Designed for seamless localStorage persistence on GitHub Pages, with optional Google Sheets shared sync.
      */
     const STORAGE_KEYS = {
       SUBMISSIONS: 'rbme_assessment_submissions_v1',
@@ -864,114 +863,131 @@
     };
 
     /*
-     * FIREBASE CONFIGURATION: replace placeholders with your Firebase Web App config.
-     * GitHub Pages remains the static host; Firebase Realtime Database is the shared store.
+     * SHARED SYNC CONFIGURATION (Google Apps Script + Google Sheets)
+     * Deploy the companion RBME_Sync_WebApp.gs and paste its /exec URL + key.
+     * No Firebase SDK or Realtime Database is used.
      */
-    const FIREBASE_CONFIG = {
-      apiKey: "PASTE_FIREBASE_API_KEY",
-      authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://PASTE_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "PASTE_PROJECT_ID",
-      appId: "PASTE_FIREBASE_APP_ID"
+    const SYNC_CONFIG = {
+      webAppUrl: "https://script.google.com/macros/s/AKfycbxJ0hXDWjD4t-HSnclYIMeKDiEjGAVpXHqUIniS49VP2g7RmoKyXZKI5h8wjgzAjE79/exec",
+      apiKey: "PASTE_THE_SAME_LONG_RANDOM_API_KEY"
     };
-    const CLOUD_ENABLED = !!(window.firebase &&
-      FIREBASE_CONFIG.apiKey !== "PASTE_FIREBASE_API_KEY" &&
-      FIREBASE_CONFIG.projectId !== "PASTE_PROJECT_ID" &&
-      FIREBASE_CONFIG.databaseURL.startsWith("https://") && !FIREBASE_CONFIG.databaseURL.includes("PASTE_PROJECT_ID"));
-
-    let cloudDb = null;
-    let cloudReady = false;
-    let cloudSyncError = null;
+    const CLOUD_ENABLED = /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(SYNC_CONFIG.webAppUrl) &&
+      SYNC_CONFIG.apiKey !== "PASTE_THE_SAME_LONG_RANDOM_API_KEY";
     let submissionsCache = [];
+    let syncReady = false;
+    let syncError = null;
+    let syncPollTimer = null;
+    let syncInFlight = false;
 
-    function participantKey(id) {
-      return encodeURIComponent(String(id).trim().toLowerCase())
-        .replaceAll('.', '_').replaceAll('#', '_').replaceAll('$', '_')
-        .replaceAll('[', '_').replaceAll(']', '_').replaceAll('/', '_');
+    function participantKey(id) { return String(id || '').trim().toLowerCase(); }
+
+    function syncStatus(message, state) {
+      let el = document.getElementById('cloud-sync-status');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'cloud-sync-status';
+        document.body.appendChild(el);
+      }
+      el.className = 'fixed bottom-3 left-3 z-40 rounded-lg px-3 py-2 text-[11px] font-semibold shadow-lg border';
+      el.textContent = message;
+      const classes = state === 'ok' ? ['bg-emerald-50','text-emerald-800','border-emerald-200'] :
+        state === 'error' ? ['bg-rose-50','text-rose-800','border-rose-200'] :
+        ['bg-amber-50','text-amber-800','border-amber-200'];
+      el.classList.add(...classes);
+    }
+
+    function jsonpRequest(params) {
+      return new Promise((resolve, reject) => {
+        const callbackName = 'rbmeJsonp_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => { cleanup(); reject(new Error('Sync request timed out.')); }, 15000);
+        function cleanup() { clearTimeout(timeout); delete window[callbackName]; script.remove(); }
+        window[callbackName] = data => {
+          cleanup();
+          if (!data || data.ok !== true) reject(new Error(data?.error || 'Shared data request failed.'));
+          else resolve(data);
+        };
+        script.onerror = () => { cleanup(); reject(new Error('Could not reach the Google Apps Script web app.')); };
+        script.src = SYNC_CONFIG.webAppUrl + '?' + new URLSearchParams({ ...params, callback: callbackName }).toString();
+        document.head.appendChild(script);
+      });
+    }
+
+    async function refreshSharedSubmissions(silent = true) {
+      if (!CLOUD_ENABLED || syncInFlight) return;
+      syncInFlight = true;
+      try {
+        const response = await jsonpRequest({ action: 'list', key: SYNC_CONFIG.apiKey });
+        submissionsCache = Array.isArray(response.records) ? response.records : [];
+        try { localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissionsCache)); } catch (_) {}
+        syncReady = true; syncError = null;
+        updateSubmissionBadge();
+        syncStatus('LIVE SHARED SHEET • Synced', 'ok');
+        if (appState.currentView === 'facilitator') renderFacilitatorDashboard();
+        if (appState.activeParticipant && StorageAdapter.findByParticipantId(appState.activeParticipant.participantId)) {
+          appState.activeParticipant = null;
+          document.getElementById('assessment-workspace').classList.add('hidden');
+          document.getElementById('registration-card').classList.remove('hidden');
+          showToast('This Participant ID has already submitted from another device.', 'warning');
+        }
+      } catch (err) {
+        syncError = err;
+        syncStatus('SYNC ERROR • Check Apps Script deployment', 'error');
+        if (!silent) showToast(err.message || 'Could not load shared submissions.', 'error');
+      } finally { syncInFlight = false; }
     }
 
     const StorageAdapter = {
       getSubmissions() { return submissionsCache.slice(); },
       findByParticipantId(id) {
-        const key = String(id).trim().toLowerCase();
-        return submissionsCache.find(s => String(s.participantId).trim().toLowerCase() === key);
+        const key = participantKey(id);
+        return submissionsCache.find(s => participantKey(s.participantId) === key);
       },
       async addSubmission(record) {
-        if (CLOUD_ENABLED && !cloudDb) throw new Error('Firebase is configured but the database client is not initialized.');
-        if (CLOUD_ENABLED && cloudDb) {
-          const ref = cloudDb.ref('rbme/submissions/' + participantKey(record.participantId));
-          const result = await ref.transaction(current => current === null ? record : undefined, undefined, false);
-          return { committed: result.committed, record: result.committed ? record : result.snapshot.val() };
+        if (!CLOUD_ENABLED) {
+          const existing = this.findByParticipantId(record.participantId);
+          if (existing) return { committed: false, record: existing };
+          submissionsCache.push(record);
+          try { localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissionsCache)); } catch (_) {}
+          updateSubmissionBadge();
+          return { committed: true, record };
         }
-        const existing = this.findByParticipantId(record.participantId);
-        if (existing) return { committed: false, record: existing };
-        submissionsCache.push(record);
-        await this.saveSubmissions(submissionsCache);
-        return { committed: true, record };
+        const body = new URLSearchParams({ action: 'submit', key: SYNC_CONFIG.apiKey, payload: JSON.stringify(record) });
+        // Apps Script redirects its ContentService response; no-cors avoids browser preflight.
+        // Confirm success by polling the shared list instead of trusting the opaque POST response.
+        await fetch(SYNC_CONFIG.webAppUrl, { method: 'POST', mode: 'no-cors', body });
+        for (let i = 0; i < 10; i++) {
+          await new Promise(resolve => setTimeout(resolve, 800));
+          await refreshSharedSubmissions(true);
+          const saved = this.findByParticipantId(record.participantId);
+          if (saved) return { committed: true, record: saved };
+        }
+        throw new Error('The shared sheet did not confirm this submission. Check the facilitator roster before attempting again.');
       },
       async saveSubmissions(list) {
         submissionsCache = (Array.isArray(list) ? list : []).slice();
-        try { localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissionsCache)); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissionsCache)); } catch (_) {}
         updateSubmissionBadge();
-        if (CLOUD_ENABLED && !cloudDb) throw new Error('Firebase is configured but the database client is not initialized.');
-        if (CLOUD_ENABLED && cloudDb) {
-          const keyed = {};
-          submissionsCache.forEach(item => {
-            if (item && item.participantId) keyed[participantKey(item.participantId)] = item;
-          });
-          await cloudDb.ref('rbme/submissions').set(keyed);
-        }
+        if (CLOUD_ENABLED) throw new Error('Bulk overwrite is disabled in shared mode.');
       },
       getPin() { return localStorage.getItem(STORAGE_KEYS.FACILITATOR_PIN) || '2026'; },
-      setPin(pin) { localStorage.setItem(STORAGE_KEYS.FACILITATOR_PIN, pin); },
+      setPin(newPin) { localStorage.setItem(STORAGE_KEYS.FACILITATOR_PIN, newPin); },
       initialize() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
-          submissionsCache = raw ? JSON.parse(raw) : [];
-        } catch (e) { submissionsCache = []; }
-        if (!CLOUD_ENABLED) return;
-        try {
-          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-          cloudDb = firebase.database();
-          cloudDb.ref('rbme/submissions').on('value', snapshot => {
-            submissionsCache = Object.values(snapshot.val() || {}).filter(Boolean);
-            try { localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissionsCache)); } catch (e) {}
-            cloudReady = true;
-            cloudSyncError = null;
-            updateSubmissionBadge();
-            if (appState.currentView === 'facilitator') renderFacilitatorDashboard();
-            updateCloudStatus();
-          }, error => {
-            cloudSyncError = error;
-            updateCloudStatus();
-            showToast('Cloud sync failed. Check Firebase configuration and database rules.', 'error');
-          });
-        } catch (error) { cloudSyncError = error; updateCloudStatus(); }
+        try { const raw = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS); submissionsCache = raw ? JSON.parse(raw) : []; }
+        catch (_) { submissionsCache = []; }
+        if (!CLOUD_ENABLED) { syncStatus('LOCAL DEMO • Configure Apps Script for multi-device sharing', 'local'); return; }
+        syncStatus('CONNECTING TO GOOGLE SHEETS…', 'local');
+        refreshSharedSubmissions(false);
+        if (syncPollTimer) clearInterval(syncPollTimer);
+        syncPollTimer = setInterval(() => refreshSharedSubmissions(true), 5000);
       }
     };
 
     function updateCloudStatus() {
-      let el = document.getElementById('cloud-sync-status');
-      if (!el) {
-        el = document.createElement('div');
-        el.id = 'cloud-sync-status';
-        el.className = 'fixed bottom-3 left-3 z-40 rounded-lg px-3 py-2 text-[11px] font-semibold shadow-lg border';
-        document.body.appendChild(el);
-      }
-      el.className = 'fixed bottom-3 left-3 z-40 rounded-lg px-3 py-2 text-[11px] font-semibold shadow-lg border';
-      if (!CLOUD_ENABLED) {
-        el.textContent = 'LOCAL DEMO • Cloud not configured';
-        el.classList.add('bg-amber-50','text-amber-800','border-amber-200');
-      } else if (cloudSyncError) {
-        el.textContent = 'CLOUD SYNC ERROR';
-        el.classList.add('bg-rose-50','text-rose-800','border-rose-200');
-      } else if (cloudReady) {
-        el.textContent = 'LIVE CLOUD SYNC • Connected';
-        el.classList.add('bg-emerald-50','text-emerald-800','border-emerald-200');
-      } else {
-        el.textContent = 'CONNECTING TO CLOUD…';
-        el.classList.add('bg-indigo-50','text-indigo-800','border-indigo-200');
-      }
+      if (!CLOUD_ENABLED) syncStatus('LOCAL DEMO • Shared sync not configured', 'local');
+      else if (syncError) syncStatus('SYNC ERROR • Check Apps Script deployment', 'error');
+      else if (syncReady) syncStatus('LIVE SHARED SHEET • Synced', 'ok');
+      else syncStatus('CONNECTING TO GOOGLE SHEETS…', 'local');
     }
 
     let appState = {
@@ -1734,6 +1750,7 @@
      * 11. SAMPLE COHORT GENERATOR & CSV/JSON EXPORT-IMPORT
      */
     async function loadSampleCohortData() {
+      if (CLOUD_ENABLED) { showToast('Sample data is disabled in shared mode.', 'warning'); return; }
       const sampleProfiles = [
         { name: 'Elena Rostova', id: 'PART-101', org: 'Ministry of Planning — Cohort A', choices: ['B','B','B','A','A','B','A','B','B','A'] }, // 40/40 Mastery
         { name: 'Carlos Mendoza', id: 'PART-102', org: 'Regional Health Directorate', choices: ['B','B','B','A','C','B','A','B','B','A'] }, // 39/40 Mastery
@@ -1844,6 +1861,7 @@
     }
 
     function importJSON(event) {
+      if (CLOUD_ENABLED) { showToast('JSON import is disabled in shared mode; use a controlled administrator import.', 'warning'); event.target.value = ''; return; }
       const file = event.target.files[0];
       if (!file) return;
 

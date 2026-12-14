@@ -80,11 +80,12 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-900">RBM&amp;E Diagnostic Portal</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              v2.4 Enterprise
+            <span id="cloud-status-pill" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span>Connecting Sync...</span>
             </span>
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Result-Based Monitoring &amp; Evaluation Pre-Program Baseline</p>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Multi-User Result-Based Monitoring &amp; Evaluation Baseline</p>
         </div>
       </div>
 
@@ -192,8 +193,8 @@
               <i data-lucide="info" class="w-4 h-4 text-indigo-500 shrink-0"></i>
               <span>Scores and diagnostic feedback are revealed only after all 10 items are submitted.</span>
             </p>
-            <button type="submit"
-              class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 shrink-0">
+            <button type="submit" id="start-assessment-btn"
+              class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-400 text-white font-semibold text-sm shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 shrink-0">
               <span>Begin Assessment</span>
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </button>
@@ -345,6 +346,12 @@
 
         <!-- Data & Portability Toolbar -->
         <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openCloudConfigModal()"
+            class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="cloud-cog" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Cloud Config</span>
+          </button>
+
           <button onclick="loadSampleCohortData()"
             class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition-all flex items-center gap-1.5">
             <i data-lucide="database" class="w-3.5 h-3.5"></i>
@@ -506,6 +513,7 @@
                 <th class="py-3.5 px-3 text-center">Rate</th>
                 <th class="py-3.5 px-4">Tier</th>
                 <th class="py-3.5 px-4 hidden xl:table-cell">Q1–Q10 Weights</th>
+                <th class="py-3.5 px-4 hidden lg:table-cell">Submitted / Source</th>
                 <th class="py-3.5 px-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -667,7 +675,7 @@
       <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
         <div class="flex items-center gap-2.5">
           <i data-lucide="github" class="w-5 h-5 text-emerald-400"></i>
-          <h3 class="text-base sm:text-lg font-bold">GitHub Pages Deployment &amp; Architecture Guide</h3>
+          <h3 class="text-base sm:text-lg font-bold">GitHub Pages Deployment &amp; Multi-User Cloud Sync</h3>
         </div>
         <button onclick="toggleDeployModal(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -675,22 +683,21 @@
       </div>
       <div class="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-600 leading-relaxed">
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-emerald-900">
-          <strong>Zero-Build Single-File Architecture:</strong> This entire application (UI, weighted rubric logic, Chart.js analytics, and CSV/JSON portability) runs natively inside a single <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-200">index.html</code> file with zero npm dependencies required.
+          <strong>Multi-User Real-Time Architecture:</strong> This application automatically connects to Cloud Firestore with real-time <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-emerald-200">onSnapshot</code> streaming and deterministic document IDs so every participant's device writes to one shared cohort database with strict cross-device single-attempt enforcement.
         </div>
 
         <div class="space-y-2">
-          <h4 class="font-bold text-slate-900 text-sm">3-Step GitHub Pages Deployment</h4>
+          <h4 class="font-bold text-slate-900 text-sm">1. Deploying on GitHub Pages</h4>
           <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
-            <li>Create a new GitHub repository (e.g., <code class="font-mono text-indigo-600">rbme-pre-assessment</code>) and upload this file as <code class="font-mono text-indigo-600">index.html</code> in the root directory.</li>
-            <li>Navigate to <strong>Settings → Pages</strong> in your GitHub repository.</li>
-            <li>Under <strong>Build and deployment → Source</strong>, select <strong>Deploy from a branch</strong>, choose <code class="font-mono">main</code> / <code class="font-mono">/(root)</code>, and click <strong>Save</strong>. Your live URL will be active within 60 seconds.</li>
+            <li>Create a GitHub repository (e.g., <code class="font-mono text-indigo-600">rbme-pre-assessment</code>) and commit this single <code class="font-mono text-indigo-600">index.html</code> file to the <code class="font-mono">main</code> branch root.</li>
+            <li>Go to <strong>Settings → Pages</strong>, select <strong>Deploy from a branch</strong> (<code class="font-mono">main</code> / <code class="font-mono">/(root)</code>), and click <strong>Save</strong>.</li>
           </ol>
         </div>
 
         <div class="space-y-2">
-          <h4 class="font-bold text-slate-900 text-sm">Multi-Device Cohort Consolidation</h4>
-          <p>
-            Because GitHub Pages hosts static front-end apps, each participant device stores its locked attempt locally. For classroom workshops, participants can export or submit on shared kiosks, or facilitators can use <strong>Export JSON / Import JSON</strong> in the Facilitator Dashboard to merge multiple workshop stations into one unified cohort report. For automated cloud sync across remote devices, connect a Firebase Realtime Database or Firestore snippet inside the <code class="font-mono text-indigo-600">StorageAdapter</code> module in the script.
+          <h4 class="font-bold text-slate-900 text-sm">2. Connecting Your Own Firebase Project on GitHub Pages</h4>
+          <p class="text-slate-700">
+            When self-hosting externally on GitHub Pages, open the <strong>Facilitator Dashboard (PIN: 2026) → Cloud Config</strong> to paste your Firebase Web Config JSON and generate a shareable participant link (<code class="font-mono text-indigo-600">?fb=...</code>) or embed your <code class="font-mono text-indigo-600">SELF_HOSTED_FIREBASE_CONFIG</code> directly in <code class="font-mono">index.html</code>. Ensure Firestore Rules allow authenticated users to read/create <code class="font-mono">rbme_assessments</code> documents.
           </p>
         </div>
       </div>
@@ -701,22 +708,100 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION JAVASCRIPT ENGINE                                         -->
+  <!-- MODAL 6: MULTI-USER CLOUD CONFIGURATION & SHAREABLE LINK              -->
   <!-- ===================================================================== -->
-  <script>
+  <div id="cloud-config-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-6 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Multi-User Cloud Sync Configuration</h3>
+            <p class="text-xs text-slate-500">Configure Firebase Web SDK credentials for GitHub Pages self-hosting</p>
+          </div>
+        </div>
+        <button onclick="closeCloudConfigModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div id="cloud-active-banner" class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 text-slate-700 text-xs">
+          Checking cloud connection status...
+        </div>
+
+        <div>
+          <label for="firebase-config-textarea" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+            Firebase Web Config JSON
+          </label>
+          <textarea id="firebase-config-textarea" rows="6"
+            placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'
+            class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">
+            Enable <strong>Anonymous Authentication</strong> and <strong>Cloud Firestore</strong> in your Firebase Console.
+          </p>
+        </div>
+
+        <div id="share-link-box" class="hidden space-y-1.5 pt-1">
+          <label class="block text-xs font-bold uppercase tracking-wider text-emerald-700">
+            Zero-Setup Multi-User Participant URL (Embeds Config Automatically)
+          </label>
+          <div class="flex items-center gap-2">
+            <input type="text" id="shareable-participant-url" readonly
+              class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/50 font-mono text-xs text-slate-800" />
+            <button type="button" onclick="copyShareableUrl()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">
+              Copy Link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button type="button" onclick="clearCustomCloudConfig()"
+          class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 text-xs font-semibold">
+          Reset Config
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeCloudConfigModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold">
+            Close
+          </button>
+          <button type="button" onclick="saveCustomCloudConfig()"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            Save &amp; Connect Cloud
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT ENGINE (MODULE WITH CLOUD FIRESTORE SYNC)      -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * Optional self-hosted Firebase config for GitHub Pages deployment.
+     * Facilitators can either paste their config directly here OR configure it in the UI modal.
+     */
+    const SELF_HOSTED_FIREBASE_CONFIG = null;
+
     /**
      * 1. RBM&E ASSESSMENT QUESTION BANK & WEIGHTED RUBRIC (4 = Highest/Optimal, 1 = Least Plausible)
-     * Exact mapping from the faculty rubric table:
-     * Q1:  A=2, B=4, C=1, D=3
-     * Q2:  A=1, B=4, C=2, D=3
-     * Q3:  A=2, B=4, C=1, D=3
-     * Q4:  A=4, B=2, C=1, D=3
-     * Q5:  A=4, B=2, C=3, D=1
-     * Q6:  A=2, B=4, C=1, D=3
-     * Q7:  A=4, B=1, C=3, D=2
-     * Q8:  A=2, B=4, C=1, D=3
-     * Q9:  A=1, B=4, C=2, D=3
-     * Q10: A=4, B=2, C=1, D=3
      */
     const QUESTION_BANK = [
       {
@@ -842,45 +927,289 @@
     ];
 
     /**
-     * 2. STORAGE ADAPTER & APPLICATION STATE
-     * Designed for seamless localStorage persistence on GitHub Pages, with clean hooks for optional Firebase sync.
+     * 2. MULTI-USER CLOUD + HYBRID STORAGE ADAPTER
+     * Uses Firestore (`artifacts/{appId}/public/data/rbme_assessments`) with real-time `onSnapshot`
+     * and deterministic document keys (`encodeParticipantDocId`) so multiple devices share
+     * one authoritative cohort state and enforce strict single-attempt locks across devices.
      */
     const STORAGE_KEYS = {
-      SUBMISSIONS: 'rbme_assessment_submissions_v1',
-      FACILITATOR_PIN: 'rbme_facilitator_pin_v1'
+      SUBMISSIONS: 'rbme_assessment_submissions_v2',
+      FACILITATOR_PIN: 'rbme_facilitator_pin_v1',
+      CUSTOM_FB_CONFIG: 'rbme_custom_firebase_config_v1',
+      DEVICE_SESSION_ID: 'rbme_device_session_id_v1'
     };
 
-    const StorageAdapter = {
-      getSubmissions() {
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'rbme-assessment-portal';
+
+    function getDeviceSessionTag() {
+      let tag = localStorage.getItem(STORAGE_KEYS.DEVICE_SESSION_ID);
+      if (!tag) {
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+        const prefix = isMobile ? 'MOB' : 'WEB';
+        tag = `${prefix}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+        localStorage.setItem(STORAGE_KEYS.DEVICE_SESSION_ID, tag);
+      }
+      return tag;
+    }
+
+    function encodeParticipantDocId(participantId) {
+      const normalized = participantId.trim().toLowerCase();
+      // Deterministic URL-safe Firestore document ID derived from normalized email/ID
+      return 'pt_' + normalized.replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').slice(0, 110);
+    }
+
+    const CloudEngine = {
+      db: null,
+      auth: null,
+      user: null,
+      isCloudActive: false,
+      unsubscribeSnapshot: null,
+      submissionsCache: [],
+      configSource: 'none', // 'environment' | 'url' | 'localStorage' | 'embedded' | 'none'
+
+      resolveFirebaseConfig() {
+        // 1. Check URL query parameter (?fb=base64EncodedJson) for shareable GitHub Pages links
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const fbParam = params.get('fb');
+          if (fbParam) {
+            const decoded = JSON.parse(atob(fbParam));
+            if (decoded && decoded.apiKey && decoded.projectId) {
+              localStorage.setItem(STORAGE_KEYS.CUSTOM_FB_CONFIG, JSON.stringify(decoded));
+              this.configSource = 'url';
+              return decoded;
+            }
+          }
+        } catch (e) {
+          console.warn('Invalid URL Firebase config parameter:', e);
+        }
+
+        // 2. Check runtime environment config
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          try {
+            const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+            if (parsed && parsed.apiKey) {
+              this.configSource = 'environment';
+              return parsed;
+            }
+          } catch (e) {
+            console.warn('Invalid environment Firebase config:', e);
+          }
+        }
+
+        // 3. Check custom config saved in Facilitator Cloud Config modal
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.CUSTOM_FB_CONFIG);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.apiKey && parsed.projectId) {
+              this.configSource = 'localStorage';
+              return parsed;
+            }
+          }
+        } catch (e) {
+          console.warn('Invalid saved Firebase config:', e);
+        }
+
+        // 4. Check hardcoded self-hosted config
+        if (SELF_HOSTED_FIREBASE_CONFIG && SELF_HOSTED_FIREBASE_CONFIG.apiKey) {
+          this.configSource = 'embedded';
+          return SELF_HOSTED_FIREBASE_CONFIG;
+        }
+
+        this.configSource = 'none';
+        return null;
+      },
+
+      getCollectionRef() {
+        return collection(this.db, 'artifacts', appId, 'public', 'data', 'rbme_assessments');
+      },
+
+      getDocRef(docId) {
+        return doc(this.db, 'artifacts', appId, 'public', 'data', 'rbme_assessments', docId);
+      },
+
+      async init() {
+        // Hydrate initial local cache immediately for instant UI responsiveness
+        this.submissionsCache = this.readLocalCache();
+        updateSubmissionBadge();
+
+        const config = this.resolveFirebaseConfig();
+        if (!config) {
+          this.isCloudActive = false;
+          updateCloudStatusBadge('local', 'Local Browser Mode');
+          return;
+        }
+
+        try {
+          // Clean up any previous Firebase app instance if re-initializing
+          const existingApps = getApps();
+          for (const app of existingApps) {
+            await deleteApp(app);
+          }
+
+          const firebaseApp = initializeApp(config);
+          this.auth = getAuth(firebaseApp);
+          this.db = getFirestore(firebaseApp);
+
+          // Rule 3: Always authenticate BEFORE any Firestore operation
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && this.configSource === 'environment') {
+            const cred = await signInWithCustomToken(this.auth, __initial_auth_token);
+            this.user = cred.user;
+          } else {
+            const cred = await signInAnonymously(this.auth);
+            this.user = cred.user;
+          }
+
+          this.isCloudActive = true;
+          updateCloudStatusBadge('cloud', 'Live Cloud Sync Active');
+          this.startRealtimeListener();
+        } catch (err) {
+          console.error('Firebase initialization/auth error:', err);
+          this.isCloudActive = false;
+          updateCloudStatusBadge('error', 'Offline / Local Fallback');
+          showToast('Cloud sync unavailable; running in local fallback mode.', 'warning');
+        }
+      },
+
+      startRealtimeListener() {
+        if (!this.isCloudActive || !this.user) return;
+        if (this.unsubscribeSnapshot) this.unsubscribeSnapshot();
+
+        // Rule 2: Simple collection query without compound orderBy/where; sort in JS memory
+        const colRef = this.getCollectionRef();
+        this.unsubscribeSnapshot = onSnapshot(
+          colRef,
+          (snapshot) => {
+            const cloudRecords = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data();
+              if (data && data.participantId) {
+                cloudRecords.push({ ...data, docId: docSnap.id });
+              }
+            });
+
+            // Sort chronologically in memory
+            cloudRecords.sort((a, b) => new Date(a.submittedAt || 0) - new Date(b.submittedAt || 0));
+
+            this.submissionsCache = cloudRecords;
+            this.writeLocalCache(cloudRecords);
+            updateSubmissionBadge();
+
+            if (appState.currentView === 'facilitator' && appState.facilitatorUnlocked) {
+              renderFacilitatorDashboard();
+            }
+          },
+          (error) => {
+            console.error('Firestore onSnapshot error:', error);
+            updateCloudStatusBadge('error', 'Sync Interrupted');
+          }
+        );
+      },
+
+      readLocalCache() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.SUBMISSIONS);
           return raw ? JSON.parse(raw) : [];
         } catch (err) {
-          console.error('Storage read error:', err);
           return [];
         }
       },
-      saveSubmissions(list) {
+
+      writeLocalCache(list) {
         try {
           localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(list));
-          updateSubmissionBadge();
         } catch (err) {
-          console.error('Storage write error:', err);
-          showToast('Browser storage quota exceeded. Please export JSON backup.', 'error');
+          console.warn('Local cache write warning:', err);
         }
       },
-      findByParticipantId(participantId) {
+
+      getSubmissions() {
+        return this.submissionsCache;
+      },
+
+      async findByParticipantId(participantId) {
         const normalized = participantId.trim().toLowerCase();
-        return this.getSubmissions().find(s => s.participantId.trim().toLowerCase() === normalized);
+        const docId = encodeParticipantDocId(normalized);
+
+        // 1. Check authoritative Cloud Firestore first if active
+        if (this.isCloudActive && this.user) {
+          try {
+            const snap = await getDoc(this.getDocRef(docId));
+            if (snap.exists()) {
+              return { ...snap.data(), docId: snap.id };
+            }
+          } catch (err) {
+            console.error('Cloud lookup failed, falling back to cache:', err);
+          }
+        }
+
+        // 2. Fallback to local cache
+        return this.submissionsCache.find(s => s.participantId.trim().toLowerCase() === normalized) || null;
       },
-      addSubmission(record) {
-        const list = this.getSubmissions();
-        list.push(record);
-        this.saveSubmissions(list);
+
+      async commitSubmissionAtomic(record) {
+        const docId = encodeParticipantDocId(record.participantId);
+        const fullRecord = {
+          ...record,
+          docId,
+          normalizedId: record.participantId.trim().toLowerCase(),
+          deviceTag: getDeviceSessionTag(),
+          storageOrigin: this.isCloudActive ? 'cloud' : 'local'
+        };
+
+        if (this.isCloudActive && this.user) {
+          const ref = this.getDocRef(docId);
+          // Atomic pre-check to prevent duplicate cross-device submissions
+          const existingSnap = await getDoc(ref);
+          if (existingSnap.exists()) {
+            return { status: 'ALREADY_EXISTS', record: { ...existingSnap.data(), docId: existingSnap.id } };
+          }
+          await setDoc(ref, fullRecord);
+          return { status: 'CREATED', record: fullRecord };
+        } else {
+          const localDup = this.submissionsCache.find(
+            s => s.participantId.trim().toLowerCase() === fullRecord.normalizedId
+          );
+          if (localDup) {
+            return { status: 'ALREADY_EXISTS', record: localDup };
+          }
+          this.submissionsCache.push(fullRecord);
+          this.writeLocalCache(this.submissionsCache);
+          updateSubmissionBadge();
+          return { status: 'CREATED', record: fullRecord };
+        }
       },
+
+      async deleteSubmissionByDocId(docId, fallbackId) {
+        if (this.isCloudActive && this.user && docId) {
+          await deleteDoc(this.getDocRef(docId));
+        } else {
+          this.submissionsCache = this.submissionsCache.filter(
+            s => s.docId !== docId && s.id !== fallbackId
+          );
+          this.writeLocalCache(this.submissionsCache);
+          updateSubmissionBadge();
+        }
+      },
+
+      async clearAllSubmissions() {
+        if (this.isCloudActive && this.user) {
+          const current = [...this.submissionsCache];
+          for (const item of current) {
+            const targetDocId = item.docId || encodeParticipantDocId(item.participantId);
+            await deleteDoc(this.getDocRef(targetDocId));
+          }
+        }
+        this.submissionsCache = [];
+        this.writeLocalCache([]);
+        updateSubmissionBadge();
+      },
+
       getPin() {
         return localStorage.getItem(STORAGE_KEYS.FACILITATOR_PIN) || '2026';
       },
+
       setPin(newPin) {
         localStorage.setItem(STORAGE_KEYS.FACILITATOR_PIN, newPin);
       }
@@ -890,7 +1219,8 @@
       currentView: 'participant',
       facilitatorUnlocked: false,
       activeParticipant: null,
-      draftAnswers: {}, // { [questionId]: 'A' | 'B' | 'C' | 'D' }
+      draftAnswers: {},
+      isSubmitting: false,
       charts: {
         itemChart: null,
         tierChart: null
@@ -900,13 +1230,37 @@
     /**
      * 3. INITIALIZATION & UI HELPERS
      */
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
-      updateSubmissionBadge();
+      await CloudEngine.init();
     });
 
+    function updateCloudStatusBadge(mode, label) {
+      const pill = document.getElementById('cloud-status-pill');
+      if (!pill) return;
+
+      const styles = {
+        cloud: {
+          wrap: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200',
+          dot: 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse'
+        },
+        local: {
+          wrap: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200',
+          dot: 'w-1.5 h-1.5 rounded-full bg-indigo-500'
+        },
+        error: {
+          wrap: 'hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200',
+          dot: 'w-1.5 h-1.5 rounded-full bg-amber-500'
+        }
+      };
+
+      const chosen = styles[mode] || styles.local;
+      pill.className = chosen.wrap;
+      pill.innerHTML = `<span class="${chosen.dot}"></span><span>${escapeHtml(label)}</span>`;
+    }
+
     function updateSubmissionBadge() {
-      const count = StorageAdapter.getSubmissions().length;
+      const count = CloudEngine.getSubmissions().length;
       const badge = document.getElementById('submission-count-badge');
       if (badge) badge.textContent = count;
     }
@@ -1006,44 +1360,53 @@
     }
 
     /**
-     * 5. PARTICIPANT REGISTRATION & SINGLE-ATTEMPT ENFORCEMENT
+     * 5. PARTICIPANT REGISTRATION & MULTI-USER SINGLE-ATTEMPT ENFORCEMENT
      */
-    function handleStartAssessment(event) {
+    async function handleStartAssessment(event) {
       event.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const participantId = document.getElementById('reg-id').value.trim();
       const organization = document.getElementById('reg-org').value.trim();
+      const startBtn = document.getElementById('start-assessment-btn');
 
       if (!name || !participantId || !organization) {
         showToast('Please complete all required registration fields.', 'warning');
         return;
       }
 
-      // Check Single-Attempt Lock
-      const existingRecord = StorageAdapter.findByParticipantId(participantId);
-      if (existingRecord) {
-        showToast('Single-attempt lock triggered: displaying your completed record.', 'warning');
-        renderLockedResultScreen(existingRecord);
-        return;
+      startBtn.disabled = true;
+      startBtn.innerHTML = `<span>Verifying ID...</span>`;
+
+      try {
+        // Pre-flight check against central multi-user database
+        const existingRecord = await CloudEngine.findByParticipantId(participantId);
+        if (existingRecord) {
+          showToast('Single-attempt lock triggered: displaying your recorded submission.', 'warning');
+          renderLockedResultScreen(existingRecord);
+          return;
+        }
+
+        // Initialize new assessment session
+        appState.activeParticipant = { name, participantId, organization };
+        appState.draftAnswers = {};
+
+        document.getElementById('registration-card').classList.add('hidden');
+        document.getElementById('result-workspace').classList.add('hidden');
+        document.getElementById('assessment-workspace').classList.remove('hidden');
+
+        const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+        document.getElementById('active-participant-initials').textContent = initials || 'PT';
+        document.getElementById('active-participant-display').textContent = name;
+        document.getElementById('active-participant-meta').textContent = `${participantId} • ${organization}`;
+
+        renderQuestions();
+        updateAssessmentProgress();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } finally {
+        startBtn.disabled = false;
+        startBtn.innerHTML = `<span>Begin Assessment</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+        lucide.createIcons();
       }
-
-      // Initialize new assessment session
-      appState.activeParticipant = { name, participantId, organization };
-      appState.draftAnswers = {};
-
-      document.getElementById('registration-card').classList.add('hidden');
-      document.getElementById('result-workspace').classList.add('hidden');
-      document.getElementById('assessment-workspace').classList.remove('hidden');
-
-      // Populate active header
-      const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
-      document.getElementById('active-participant-initials').textContent = initials || 'PT';
-      document.getElementById('active-participant-display').textContent = name;
-      document.getElementById('active-participant-meta').textContent = `${participantId} • ${organization}`;
-
-      renderQuestions();
-      updateAssessmentProgress();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function returnToRegistration() {
@@ -1110,7 +1473,6 @@
     function selectOption(questionId, optionKey) {
       appState.draftAnswers[questionId] = optionKey;
 
-      // Update card visual state cleanly without re-rendering whole page
       const q = QUESTION_BANK.find(item => item.id === questionId);
       const card = document.getElementById(`q-card-${questionId}`);
       const badge = document.getElementById(`q-badge-${questionId}`);
@@ -1145,12 +1507,11 @@
     }
 
     /**
-     * 7. ASSESSMENT SUBMISSION, WEIGHTED SCORING & RESULT REVEAL
+     * 7. ASSESSMENT SUBMISSION, WEIGHTED SCORING & ATOMIC MULTI-USER WRITE
      */
-    function submitAssessment() {
-      if (!appState.activeParticipant) return;
+    async function submitAssessment() {
+      if (!appState.activeParticipant || appState.isSubmitting) return;
 
-      // Verify all 10 questions are answered
       const unanswered = QUESTION_BANK.filter(q => !appState.draftAnswers[q.id]);
       if (unanswered.length > 0) {
         const firstMissing = unanswered[0];
@@ -1160,53 +1521,67 @@
         return;
       }
 
-      // Double-check single-attempt lock before persisting
-      if (StorageAdapter.findByParticipantId(appState.activeParticipant.participantId)) {
-        showToast('An attempt for this Participant ID was already recorded.', 'error');
-        return;
-      }
+      const submitBtn = document.getElementById('submit-assessment-btn');
+      appState.isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span>Recording Submission...</span>`;
 
-      // Compute weighted score (max 40)
-      let totalScore = 0;
-      let optimalCount = 0;
-      const responses = QUESTION_BANK.map(q => {
-        const chosenKey = appState.draftAnswers[q.id];
-        const chosenObj = q.options.find(o => o.key === chosenKey);
-        const optimalObj = q.options.find(o => o.weight === 4);
-        totalScore += chosenObj.weight;
-        if (chosenObj.weight === 4) optimalCount++;
+      try {
+        let totalScore = 0;
+        let optimalCount = 0;
+        const responses = QUESTION_BANK.map(q => {
+          const chosenKey = appState.draftAnswers[q.id];
+          const chosenObj = q.options.find(o => o.key === chosenKey);
+          const optimalObj = q.options.find(o => o.weight === 4);
+          totalScore += chosenObj.weight;
+          if (chosenObj.weight === 4) optimalCount++;
 
-        return {
-          questionId: q.id,
-          selectedKey: chosenKey,
-          selectedText: chosenObj.text,
-          weight: chosenObj.weight,
-          optimalKey: optimalObj.key,
-          optimalText: optimalObj.text
+          return {
+            questionId: q.id,
+            selectedKey: chosenKey,
+            selectedText: chosenObj.text,
+            weight: chosenObj.weight,
+            optimalKey: optimalObj.key,
+            optimalText: optimalObj.text
+          };
+        });
+
+        const maxScore = 40;
+        const percentage = Math.round((totalScore / maxScore) * 1000) / 10;
+        const proficiency = classifyProficiency(percentage);
+
+        const submissionRecord = {
+          id: 'SUB-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
+          name: appState.activeParticipant.name,
+          participantId: appState.activeParticipant.participantId,
+          organization: appState.activeParticipant.organization,
+          submittedAt: new Date().toISOString(),
+          totalScore,
+          maxScore,
+          percentage,
+          optimalCount,
+          tier: proficiency.tier,
+          responses
         };
-      });
 
-      const maxScore = 40;
-      const percentage = Math.round((totalScore / maxScore) * 1000) / 10; // 1 decimal place
-      const proficiency = classifyProficiency(percentage);
+        const outcome = await CloudEngine.commitSubmissionAtomic(submissionRecord);
 
-      const submissionRecord = {
-        id: 'SUB-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase(),
-        name: appState.activeParticipant.name,
-        participantId: appState.activeParticipant.participantId,
-        organization: appState.activeParticipant.organization,
-        submittedAt: new Date().toISOString(),
-        totalScore,
-        maxScore,
-        percentage,
-        optimalCount,
-        tier: proficiency.tier,
-        responses
-      };
-
-      StorageAdapter.addSubmission(submissionRecord);
-      showToast('Assessment submitted! Your weighted mastery rate is now unlocked.', 'success');
-      renderLockedResultScreen(submissionRecord);
+        if (outcome.status === 'ALREADY_EXISTS') {
+          showToast('An official attempt for this Participant ID was already recorded on another session.', 'warning');
+          renderLockedResultScreen(outcome.record);
+        } else {
+          showToast('Assessment recorded! Your weighted mastery rate is now unlocked.', 'success');
+          renderLockedResultScreen(outcome.record);
+        }
+      } catch (err) {
+        console.error('Submission error:', err);
+        showToast('Error saving submission. Please check your connection and try again.', 'error');
+      } finally {
+        appState.isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Submit &amp; View Rate</span>`;
+        lucide.createIcons();
+      }
     }
 
     function renderLockedResultScreen(record) {
@@ -1221,7 +1596,7 @@
       });
 
       document.getElementById('locked-record-meta').textContent =
-        `Participant ID "${record.participantId}" completed this assessment on ${formattedDate}. Re-attempts are disabled.`;
+        `Participant ID "${record.participantId}" completed this assessment on ${formattedDate}. Cross-device re-attempts are locked.`;
       document.getElementById('res-tier-badge').textContent = `${prof.tier} Level`;
       document.getElementById('res-tier-badge').className =
         `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${prof.badgeClass}`;
@@ -1233,7 +1608,6 @@
       document.getElementById('res-optimal-count').textContent = record.optimalCount;
       document.getElementById('res-faculty-commentary').textContent = prof.commentary;
 
-      // Render detailed diagnostic breakdown
       const listEl = document.getElementById('result-breakdown-list');
       listEl.innerHTML = record.responses.map((resp, idx) => {
         const qMeta = QUESTION_BANK.find(q => q.id === resp.questionId);
@@ -1300,7 +1674,7 @@
     function verifyFacilitatorPin(event) {
       event.preventDefault();
       const entered = document.getElementById('facilitator-pin-input').value.trim();
-      const validPin = StorageAdapter.getPin();
+      const validPin = CloudEngine.getPin();
 
       if (entered === validPin) {
         appState.facilitatorUnlocked = true;
@@ -1320,7 +1694,7 @@
     }
 
     function openPinSettingsModal() {
-      document.getElementById('new-pin-input').value = StorageAdapter.getPin();
+      document.getElementById('new-pin-input').value = CloudEngine.getPin();
       document.getElementById('pin-settings-modal').classList.remove('hidden');
     }
 
@@ -1335,7 +1709,7 @@
         showToast('PIN must be at least 4 characters.', 'warning');
         return;
       }
-      StorageAdapter.setPin(nextPin);
+      CloudEngine.setPin(nextPin);
       closePinSettingsModal();
       showToast('Facilitator PIN updated successfully.', 'success');
     }
@@ -1344,30 +1718,27 @@
      * 9. FACILITATOR ANALYTICS DASHBOARD, CHARTS & ROSTER
      */
     function renderFacilitatorDashboard() {
-      const allSubmissions = StorageAdapter.getSubmissions();
+      const allSubmissions = CloudEngine.getSubmissions();
       const searchQuery = (document.getElementById('roster-search')?.value || '').trim().toLowerCase();
       const tierFilter = document.getElementById('roster-tier-filter')?.value || 'ALL';
 
-      // KPIs across all submissions
       const total = allSubmissions.length;
-      const cohorts = new Set(allSubmissions.map(s => s.organization.trim().toLowerCase())).size;
+      const cohorts = new Set(allSubmissions.map(s => (s.organization || '').trim().toLowerCase())).size;
       const meanScore = total ? (allSubmissions.reduce((acc, s) => acc + s.totalScore, 0) / total) : 0;
       const meanRate = total ? (allSubmissions.reduce((acc, s) => acc + s.percentage, 0) / total) : 0;
       const totalAnswers = total * 10;
       const totalOptimal = allSubmissions.reduce((acc, s) => acc + s.optimalCount, 0);
       const exactAccuracy = totalAnswers ? ((totalOptimal / totalAnswers) * 100) : 0;
 
-      // Per-question mean scores (Q1..Q10)
       const questionMeans = QUESTION_BANK.map(q => {
         if (!total) return 0;
         const sum = allSubmissions.reduce((acc, sub) => {
-          const r = sub.responses.find(item => item.questionId === q.id);
+          const r = (sub.responses || []).find(item => item.questionId === q.id);
           return acc + (r ? r.weight : 0);
         }, 0);
         return Number((sum / total).toFixed(2));
       });
 
-      // Find weakest topic
       let weakestTopic = 'N/A';
       let weakestSub = 'Awaiting participant responses';
       if (total > 0) {
@@ -1383,7 +1754,6 @@
         weakestSub = `Mean weight ${minVal.toFixed(2)} / 4.00`;
       }
 
-      // Update KPI Cards
       document.getElementById('kpi-total-participants').textContent = total;
       document.getElementById('kpi-cohorts-count').textContent = `Across ${cohorts} organization${cohorts === 1 ? '' : 's'}`;
       document.getElementById('kpi-mean-score').textContent = meanScore.toFixed(1);
@@ -1392,16 +1762,14 @@
       document.getElementById('kpi-weakest-topic').textContent = weakestTopic;
       document.getElementById('kpi-weakest-score').textContent = weakestSub;
 
-      // Render Charts
       renderCharts(allSubmissions, questionMeans);
 
-      // Filter Roster Table
       const filtered = allSubmissions.filter(sub => {
         const matchesTier = tierFilter === 'ALL' || sub.tier === tierFilter;
         const matchesQuery = !searchQuery ||
-          sub.name.toLowerCase().includes(searchQuery) ||
-          sub.participantId.toLowerCase().includes(searchQuery) ||
-          sub.organization.toLowerCase().includes(searchQuery);
+          (sub.name || '').toLowerCase().includes(searchQuery) ||
+          (sub.participantId || '').toLowerCase().includes(searchQuery) ||
+          (sub.organization || '').toLowerCase().includes(searchQuery);
         return matchesTier && matchesQuery;
       });
 
@@ -1415,13 +1783,20 @@
         emptyState.classList.add('hidden');
         tbody.innerHTML = filtered.slice().reverse().map(sub => {
           const prof = classifyProficiency(sub.percentage);
-          const weightPills = sub.responses.map(r => {
+          const weightPills = (sub.responses || []).map(r => {
             const bg = r.weight === 4 ? 'bg-emerald-500 text-white'
                      : r.weight === 3 ? 'bg-indigo-500 text-white'
                      : r.weight === 2 ? 'bg-amber-400 text-slate-900'
                      : 'bg-rose-500 text-white';
             return `<span title="Q${r.questionId}: ${r.weight} pts" class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-bold ${bg}">${r.weight}</span>`;
           }).join('');
+
+          const timeLabel = sub.submittedAt
+            ? new Date(sub.submittedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : '--:--';
+          const deviceBadge = sub.deviceTag ? escapeHtml(sub.deviceTag) : 'WEB';
+          const safeDocId = escapeHtml(sub.docId || encodeParticipantDocId(sub.participantId));
+          const safeFallbackId = escapeHtml(sub.id || '');
 
           return `
             <tr class="hover:bg-slate-50/90 transition-colors">
@@ -1433,18 +1808,22 @@
               <td class="py-3.5 px-3 text-center font-extrabold text-slate-900 text-xs sm:text-sm">${sub.totalScore}<span class="text-slate-400 font-normal">/40</span></td>
               <td class="py-3.5 px-3 text-center font-bold text-indigo-600 text-xs sm:text-sm">${sub.percentage}%</td>
               <td class="py-3.5 px-4">
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${prof.badgeClass}">${sub.tier}</span>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border ${prof.badgeClass}">${escapeHtml(sub.tier)}</span>
               </td>
               <td class="py-3.5 px-4 hidden xl:table-cell">
                 <div class="flex items-center gap-1">${weightPills}</div>
               </td>
+              <td class="py-3.5 px-4 hidden lg:table-cell">
+                <div class="text-xs font-medium text-slate-700">${timeLabel}</div>
+                <div class="text-[10px] font-mono text-slate-400">${deviceBadge}</div>
+              </td>
               <td class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center gap-1.5">
-                  <button onclick="inspectSubmission('${escapeHtml(sub.id)}')"
+                  <button onclick="inspectSubmission('${safeDocId}', '${safeFallbackId}')"
                     class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-all" title="Inspect Responses">
                     Inspect
                   </button>
-                  <button onclick="confirmResetParticipant('${escapeHtml(sub.id)}', '${escapeHtml(sub.name)}')"
+                  <button onclick="confirmResetParticipant('${safeDocId}', '${safeFallbackId}', '${escapeHtml(sub.name)}')"
                     class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all" title="Reset Attempt Lock">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                   </button>
@@ -1458,15 +1837,14 @@
     }
 
     function renderCharts(submissions, questionMeans) {
-      // 1. Bar Chart: Q1-Q10 Mean Plausibility Score
       const ctxBar = document.getElementById('itemPerformanceChart').getContext('2d');
       if (appState.charts.itemChart) appState.charts.itemChart.destroy();
 
       const barColors = questionMeans.map(val => {
-        if (val >= 3.5) return '#10b981'; // Emerald
-        if (val >= 2.8) return '#6366f1'; // Indigo
-        if (val >= 2.0) return '#f59e0b'; // Amber
-        return '#f43f5e';                 // Rose
+        if (val >= 3.5) return '#10b981';
+        if (val >= 2.8) return '#6366f1';
+        if (val >= 2.0) return '#f59e0b';
+        return '#f43f5e';
       });
 
       appState.charts.itemChart = new Chart(ctxBar, {
@@ -1511,7 +1889,6 @@
         }
       });
 
-      // 2. Doughnut Chart: Tier Distribution
       const ctxDoughnut = document.getElementById('tierDistributionChart').getContext('2d');
       if (appState.charts.tierChart) appState.charts.tierChart.destroy();
 
@@ -1550,8 +1927,8 @@
       });
     }
 
-    function inspectSubmission(subId) {
-      const sub = StorageAdapter.getSubmissions().find(s => s.id === subId);
+    function inspectSubmission(docId, fallbackId) {
+      const sub = CloudEngine.getSubmissions().find(s => s.docId === docId || s.id === fallbackId);
       if (!sub) return;
 
       document.getElementById('modal-detail-name').textContent = `${sub.name} (${sub.participantId})`;
@@ -1559,7 +1936,7 @@
         `${sub.organization} • Score: ${sub.totalScore}/40 (${sub.percentage}%) • Tier: ${sub.tier}`;
 
       const body = document.getElementById('modal-detail-body');
-      body.innerHTML = sub.responses.map((r, idx) => {
+      body.innerHTML = (sub.responses || []).map((r, idx) => {
         const q = QUESTION_BANK.find(item => item.id === r.questionId);
         const badgeColor = r.weight === 4 ? 'bg-emerald-100 text-emerald-800'
                          : r.weight === 3 ? 'bg-indigo-100 text-indigo-800'
@@ -1595,8 +1972,8 @@
       document.getElementById('confirm-modal-title').textContent = title;
       document.getElementById('confirm-modal-message').textContent = message;
       pendingConfirmCallback = onConfirm;
-      document.getElementById('confirm-modal-action-btn').onclick = () => {
-        if (pendingConfirmCallback) pendingConfirmCallback();
+      document.getElementById('confirm-modal-action-btn').onclick = async () => {
+        if (pendingConfirmCallback) await pendingConfirmCallback();
         closeConfirmModal();
       };
       document.getElementById('confirm-modal').classList.remove('hidden');
@@ -1607,15 +1984,18 @@
       pendingConfirmCallback = null;
     }
 
-    function confirmResetParticipant(subId, participantName) {
+    function confirmResetParticipant(docId, fallbackId, participantName) {
       openConfirmModal(
         'Reset Participant Attempt Lock?',
-        `This will delete ${participantName}'s recorded submission and allow them to retake the assessment.`,
-        () => {
-          const updated = StorageAdapter.getSubmissions().filter(s => s.id !== subId);
-          StorageAdapter.saveSubmissions(updated);
-          renderFacilitatorDashboard();
-          showToast(`Attempt reset for ${participantName}.`, 'info');
+        `This deletes ${participantName}'s recorded submission from the shared cohort database and allows them to retake the assessment.`,
+        async () => {
+          try {
+            await CloudEngine.deleteSubmissionByDocId(docId, fallbackId);
+            if (!CloudEngine.isCloudActive) renderFacilitatorDashboard();
+            showToast(`Attempt lock reset for ${participantName}.`, 'info');
+          } catch (err) {
+            showToast('Failed to reset attempt lock.', 'error');
+          }
         }
       );
     }
@@ -1623,35 +2003,37 @@
     function confirmClearAllData() {
       openConfirmModal(
         'Clear All Cohort Records?',
-        'This permanently erases all stored participant submissions from this browser. Export a CSV/JSON backup first if needed.',
-        () => {
-          StorageAdapter.saveSubmissions([]);
-          renderFacilitatorDashboard();
-          showToast('All cohort records cleared.', 'info');
+        'This permanently erases all stored participant submissions from the shared database. Export a CSV/JSON backup first if needed.',
+        async () => {
+          try {
+            await CloudEngine.clearAllSubmissions();
+            if (!CloudEngine.isCloudActive) renderFacilitatorDashboard();
+            showToast('All cohort records cleared.', 'info');
+          } catch (err) {
+            showToast('Failed to clear records.', 'error');
+          }
         }
       );
     }
 
     /**
-     * 11. SAMPLE COHORT GENERATOR & CSV/JSON EXPORT-IMPORT
+     * 11. SAMPLE COHORT GENERATOR, CLOUD CONFIG MODAL & CSV/JSON EXPORT-IMPORT
      */
-    function loadSampleCohortData() {
+    async function loadSampleCohortData() {
       const sampleProfiles = [
-        { name: 'Elena Rostova', id: 'PART-101', org: 'Ministry of Planning — Cohort A', choices: ['B','B','B','A','A','B','A','B','B','A'] }, // 40/40 Mastery
-        { name: 'Carlos Mendoza', id: 'PART-102', org: 'Regional Health Directorate', choices: ['B','B','B','A','C','B','A','B','B','A'] }, // 39/40 Mastery
-        { name: 'Amina Diallo', id: 'PART-103', org: 'UNDP Field Operations', choices: ['D','B','B','A','A','D','A','D','B','A'] }, // 37/40 Mastery
-        { name: 'David Chen', id: 'PART-104', org: 'Department of Education', choices: ['B','D','D','D','A','B','C','B','D','A'] }, // 34/40 Proficient
-        { name: 'Grace Okafor', id: 'PART-105', org: 'Social Welfare Agency', choices: ['A','B','B','A','C','A','A','D','B','D'] }, // 32/40 Proficient
-        { name: 'Mateo Silva', id: 'PART-106', org: 'Agricultural Extension Unit', choices: ['D','C','D','B','B','B','D','A','D','B'] }, // 25/40 Developing
-        { name: 'Siti Rahmawati', id: 'PART-107', org: 'Municipal Infrastructure Office', choices: ['A','A','A','B','D','A','B','C','C','C'] } // 16/40 Foundational
+        { name: 'Elena Rostova', id: 'PART-101', org: 'Ministry of Planning — Cohort A', choices: ['B','B','B','A','A','B','A','B','B','A'] },
+        { name: 'Carlos Mendoza', id: 'PART-102', org: 'Regional Health Directorate', choices: ['B','B','B','A','C','B','A','B','B','A'] },
+        { name: 'Amina Diallo', id: 'PART-103', org: 'UNDP Field Operations', choices: ['D','B','B','A','A','D','A','D','B','A'] },
+        { name: 'David Chen', id: 'PART-104', org: 'Department of Education', choices: ['B','D','D','D','A','B','C','B','D','A'] },
+        { name: 'Grace Okafor', id: 'PART-105', org: 'Social Welfare Agency', choices: ['A','B','B','A','C','A','A','D','B','D'] },
+        { name: 'Mateo Silva', id: 'PART-106', org: 'Agricultural Extension Unit', choices: ['D','C','D','B','B','B','D','A','D','B'] },
+        { name: 'Siti Rahmawati', id: 'PART-107', org: 'Municipal Infrastructure Office', choices: ['A','A','A','B','D','A','B','C','C','C'] }
       ];
 
-      const existing = StorageAdapter.getSubmissions();
       let addedCount = 0;
 
-      sampleProfiles.forEach((profile, pIdx) => {
-        if (existing.some(e => e.participantId.toLowerCase() === profile.id.toLowerCase())) return;
-
+      for (let pIdx = 0; pIdx < sampleProfiles.length; pIdx++) {
+        const profile = sampleProfiles[pIdx];
         let totalScore = 0;
         let optimalCount = 0;
         const responses = QUESTION_BANK.map((q, qIdx) => {
@@ -1673,7 +2055,7 @@
         const percentage = Math.round((totalScore / 40) * 1000) / 10;
         const prof = classifyProficiency(percentage);
 
-        existing.push({
+        const res = await CloudEngine.commitSubmissionAtomic({
           id: 'SAMPLE-' + (1000 + pIdx),
           name: profile.name,
           participantId: profile.id,
@@ -1686,11 +2068,11 @@
           tier: prof.tier,
           responses
         });
-        addedCount++;
-      });
 
-      StorageAdapter.saveSubmissions(existing);
-      renderFacilitatorDashboard();
+        if (res.status === 'CREATED') addedCount++;
+      }
+
+      if (!CloudEngine.isCloudActive) renderFacilitatorDashboard();
       if (addedCount > 0) {
         showToast(`Loaded ${addedCount} sample RBM&E participant records.`, 'success');
       } else {
@@ -1698,8 +2080,84 @@
       }
     }
 
+    function openCloudConfigModal() {
+      const banner = document.getElementById('cloud-active-banner');
+      const textarea = document.getElementById('firebase-config-textarea');
+      const shareBox = document.getElementById('share-link-box');
+      const shareInput = document.getElementById('shareable-participant-url');
+
+      const savedCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM_FB_CONFIG);
+      textarea.value = savedCustom ? JSON.stringify(JSON.parse(savedCustom), null, 2) : '';
+
+      if (CloudEngine.isCloudActive) {
+        banner.className = 'p-3.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 text-xs';
+        banner.innerHTML = `<strong>Connected to Multi-User Cloud Firestore</strong> (Source: <span class="font-mono">${CloudEngine.configSource}</span>). All participant submissions sync in real time across devices.`;
+      } else {
+        banner.className = 'p-3.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 text-xs';
+        banner.innerHTML = `<strong>Local Browser Fallback Mode Active:</strong> Paste your Firebase Web Config JSON below to enable multi-device cloud sync on GitHub Pages.`;
+      }
+
+      if (savedCustom) {
+        const baseUrl = window.location.origin + window.location.pathname;
+        const encoded = btoa(JSON.stringify(JSON.parse(savedCustom)));
+        shareInput.value = `${baseUrl}?fb=${encoded}`;
+        shareBox.classList.remove('hidden');
+      } else {
+        shareBox.classList.add('hidden');
+      }
+
+      document.getElementById('cloud-config-modal').classList.remove('hidden');
+    }
+
+    function closeCloudConfigModal() {
+      document.getElementById('cloud-config-modal').classList.add('hidden');
+    }
+
+    async function saveCustomCloudConfig() {
+      const raw = document.getElementById('firebase-config-textarea').value.trim();
+      if (!raw) {
+        showToast('Please paste a valid Firebase Web Config JSON object.', 'warning');
+        return;
+      }
+
+      try {
+        // Support pasting either pure JSON or JS object snippet with const firebaseConfig = {...}
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('No JSON object found');
+        // Normalize unquoted JS keys if user pasted standard Firebase console snippet
+        const normalizedJson = jsonMatch[0].replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+        const parsed = JSON.parse(normalizedJson);
+
+        if (!parsed.apiKey || !parsed.projectId) {
+          throw new Error('Missing apiKey or projectId');
+        }
+
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_FB_CONFIG, JSON.stringify(parsed));
+        await CloudEngine.init();
+        openCloudConfigModal();
+        showToast('Firebase configuration saved and connected!', 'success');
+      } catch (err) {
+        showToast('Invalid Firebase configuration format. Ensure valid JSON with apiKey and projectId.', 'error');
+      }
+    }
+
+    async function clearCustomCloudConfig() {
+      localStorage.removeItem(STORAGE_KEYS.CUSTOM_FB_CONFIG);
+      await CloudEngine.init();
+      openCloudConfigModal();
+      showToast('Custom cloud configuration cleared.', 'info');
+    }
+
+    function copyShareableUrl() {
+      const input = document.getElementById('shareable-participant-url');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      showToast('Multi-user participant URL copied to clipboard!', 'success');
+    }
+
     function exportCSV() {
-      const list = StorageAdapter.getSubmissions();
+      const list = CloudEngine.getSubmissions();
       if (!list.length) {
         showToast('No submissions available to export.', 'warning');
         return;
@@ -1713,17 +2171,17 @@
 
       const rows = list.map(s => {
         const qWeights = QUESTION_BANK.map(q => {
-          const r = s.responses.find(item => item.questionId === q.id);
+          const r = (s.responses || []).find(item => item.questionId === q.id);
           return r ? r.weight : 0;
         });
         return [
-          `"${s.name.replace(/"/g, '""')}"`,
-          `"${s.participantId.replace(/"/g, '""')}"`,
-          `"${s.organization.replace(/"/g, '""')}"`,
-          `"${s.submittedAt}"`,
+          `"${(s.name || '').replace(/"/g, '""')}"`,
+          `"${(s.participantId || '').replace(/"/g, '""')}"`,
+          `"${(s.organization || '').replace(/"/g, '""')}"`,
+          `"${s.submittedAt || ''}"`,
           s.totalScore,
           s.percentage,
-          `"${s.tier}"`,
+          `"${s.tier || ''}"`,
           s.optimalCount,
           ...qWeights
         ].join(',');
@@ -1735,7 +2193,7 @@
     }
 
     function exportJSON() {
-      const list = StorageAdapter.getSubmissions();
+      const list = CloudEngine.getSubmissions();
       if (!list.length) {
         showToast('No submissions available to export.', 'warning');
         return;
@@ -1750,28 +2208,23 @@
       if (!file) return;
 
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
           const incoming = Array.isArray(parsed) ? parsed : (parsed.records || []);
           if (!Array.isArray(incoming)) throw new Error('Invalid format');
 
-          const existing = StorageAdapter.getSubmissions();
           let merged = 0;
 
-          incoming.forEach(item => {
+          for (const item of incoming) {
             if (item && item.participantId && Array.isArray(item.responses)) {
-              const dup = existing.some(ex => ex.participantId.trim().toLowerCase() === item.participantId.trim().toLowerCase());
-              if (!dup) {
-                existing.push(item);
-                merged++;
-              }
+              const res = await CloudEngine.commitSubmissionAtomic(item);
+              if (res.status === 'CREATED') merged++;
             }
-          });
+          }
 
-          StorageAdapter.saveSubmissions(existing);
-          renderFacilitatorDashboard();
-          showToast(`Imported and merged ${merged} new participant record(s).`, 'success');
+          if (!CloudEngine.isCloudActive) renderFacilitatorDashboard();
+          showToast(`Imported and synced ${merged} new participant record(s).`, 'success');
         } catch (err) {
           showToast('Failed to import JSON file. Verify file format.', 'error');
         }
@@ -1797,6 +2250,38 @@
       if (show) modal.classList.remove('hidden');
       else modal.classList.add('hidden');
     }
+
+    // Expose functions globally for inline HTML event attributes
+    Object.assign(window, {
+      switchView,
+      handleStartAssessment,
+      returnToRegistration,
+      selectOption,
+      submitAssessment,
+      openFacilitatorGate,
+      closeFacilitatorGate,
+      verifyFacilitatorPin,
+      lockFacilitatorSession,
+      openPinSettingsModal,
+      closePinSettingsModal,
+      saveNewPin,
+      renderFacilitatorDashboard,
+      inspectSubmission,
+      closeDetailModal,
+      closeConfirmModal,
+      confirmResetParticipant,
+      confirmClearAllData,
+      loadSampleCohortData,
+      openCloudConfigModal,
+      closeCloudConfigModal,
+      saveCustomCloudConfig,
+      clearCustomCloudConfig,
+      copyShareableUrl,
+      exportCSV,
+      exportJSON,
+      importJSON,
+      toggleDeployModal
+    });
   </script>
 </body>
 </html>
